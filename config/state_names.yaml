@@ -1,0 +1,89 @@
+# Curated names of the per-condition states (02_05/02_06) and their grouping
+# into fates. States with the same fate share a biological programme across
+# conditions. Evidence per state: 02_06_state_catalog.csv (markers within the
+# condition, module scores relative to the condition, reference labels, donor
+# shares). Reviewed 2026-09-23; re-mapped after the doublet re-run on
+# 2026-09-24 by cell overlap with the previous states (>= 80 % of a new state's
+# cells from one former fate = automatic; five mixed states reviewed by marker).
+#   class: fate | cell_cycle | stress | low_complexity
+#   colour: figure colour (2026-09-29: shifted minimally so every fate pair stays distinct under
+#   deuteranopia/protanopia, dE >= 15; 05_exploration/2026-09-29_fate_palette_cvd; families: blue epithelial/tubular, green stromal,
+#           warm fibroblastic, magenta acute phase, grey stress/cycling/low)
+#   low_complexity states are excluded from primary fate comparisons.
+# State ids are only valid for the resolution chosen in 02_06; 02_07 stops if
+# a state is missing here.
+
+fates:
+  epithelial_pec_like:      {label: "Epithelial (PEC-like)", short: "Epithelial", class: fate, colour: "#2B6CB0",
+                             markers: [EPCAM, CLDN4, CLDN7, KRT7, MMP7, LCN2]}
+  spp1_fxyd2_tubular_like:  {label: "SPP1+ FXYD2+ tubular-like", short: "Tubular-like", class: fate, colour: "#7FB2E5",
+                             markers: [SPP1, FXYD2, MAL, CITED4, SPINT2]}
+  thy1_krt19_stromal:       {label: "THY1+ KRT19+ stromal", short: "THY1+ KRT19+", class: fate, colour: "#117C59",
+                             markers: [THY1, KRT19, IGFBP4, CDKN1C, PTGDS]}
+  upk3b_postn_matrix:       {label: "UPK3B+ POSTN+ matrix (mesothelial-like, TGF-b matrix)", short: "UPK3B+ POSTN+ matrix", class: fate, colour: "#579E6E",
+                             markers: [POSTN, LUM, FGF18, MFAP5, AEBP1]}   # renamed 2026-09-29, was periosteal_like (UPK3B/UPK1B/MSLN + TGF-b matrix; no PRRX1/CTSK)
+  mesothelial_like:         {label: "Mesothelial-like (UPK3B+ KRT8/18+)", short: "Mesothelial-like", class: fate, colour: "#C6E1AC",
+                             markers: [UPK3B, UPK1B, KRT8, KRT18, KRT19]}
+  myofibroblast:            {label: "Myofibroblast", short: "Myofibroblast", class: fate, colour: "#9D2F13",
+                             markers: [TAGLN, ACTA2, MYL9, COL1A1, IGFBP2, SERPINE1]}
+  activated_fibroblast:     {label: "Activated fibroblast (CTHRC1+ INHBA+)", short: "Activated fibroblast", class: fate, colour: "#CB6741",
+                             markers: [COL1A1, CTHRC1, INHBA, CNN1, MFAP2]}
+  dcn_matrix:               {label: "DCN+ matrix (SFRP2+ / FXYD2+)", short: "DCN+ matrix", class: fate, colour: "#7C4732",
+                             markers: [DCN, SFRP2, ITGA11, HOPX, VCAN]}   # renamed 2026-09-29, was fibrocartilage_fibroblast (no cartilage matrix programme; Ji FC label non-specific)
+  contractile_tgfb:         {label: "Contractile TGF-b-responsive", short: "Contractile", class: fate, colour: "#D9A66B",
+                             markers: [IGFBP5, TGFB1I1, PDLIM7, NEXN, TAGLN]}
+  acute_phase:              {label: "Acute-phase (SAA1/2+)", short: "Acute-phase", class: fate, colour: "#B7327F",
+                             markers: [SAA1, SAA2, MMP7, IL32]}
+  fn1_matrix:               {label: "FN1+ matrix (mito-high)", short: "FN1+ matrix", class: fate, colour: "#BFB39B",
+                             markers: [FN1, FBN1, COL4A2, THBS1]}
+  interferon:               {label: "Interferon-responsive", short: "Interferon", class: stress, colour: "#6B7B8C"}
+  integrated_stress:        {label: "Integrated stress response", short: "Stress (ISR)", class: stress, colour: "#9AA5B1"}
+  cycling:                  {label: "Cycling", short: "Cycling", class: cell_cycle, colour: "#2D3748"}
+  low_specificity_stromal:  {label: "Low-specificity stromal", short: "Low-specificity", class: low_complexity, colour: "#C8C8C8"}
+  low_complexity:           {label: "Low-complexity", short: "Low-complexity", class: low_complexity, colour: "#DEDEDE"}
+
+states:
+  undiff_0: thy1_krt19_stromal          # auto: 96% from undiff_0
+  undiff_1: spp1_fxyd2_tubular_like     # auto: 95% from undiff_2
+  undiff_2: low_complexity              # auto: 96% from undiff_1
+  undiff_3: low_complexity              # auto: 98% from undiff_1
+  undiff_4: activated_fibroblast        # auto: 91% from undiff_3
+  undiff_5: epithelial_pec_like         # auto: 95% from undiff_4
+  undiff_6: myofibroblast               # auto: 97% from undiff_5
+  undiff_7: thy1_krt19_stromal          # auto: 81% from undiff_0
+  undiff_8: spp1_fxyd2_tubular_like     # auto: 99% from undiff_2
+  undiff_9: integrated_stress           # reviewed: 54% ISR / 42% THY1+KRT19+; GDF15 ATF4 DDIT3 TRIB3
+  undiff_10: myofibroblast              # auto: 96% from undiff_5
+  undiff_11: epithelial_pec_like        # auto: 96% from undiff_4
+  undiff_12: cycling                    # auto: 92% from undiff_7
+  undiff_13: spp1_fxyd2_tubular_like    # auto: 96% from undiff_2
+  chondro_0: spp1_fxyd2_tubular_like    # auto: 86% from chondro_1
+  chondro_1: low_complexity             # auto: 99% from chondro_0
+  chondro_2: thy1_krt19_stromal         # auto: 90% from chondro_4
+  chondro_3: upk3b_postn_matrix         # auto: 99% from chondro_3
+  chondro_4: low_complexity             # auto: 98% from chondro_2
+  chondro_5: epithelial_pec_like        # auto: 90% from chondro_5
+  chondro_6: dcn_matrix                 # auto: 91% from chondro_6
+  chondro_7: contractile_tgfb           # auto: 85% from chondro_7
+  chondro_8: low_complexity             # auto: 100% from chondro_0
+  chondro_9: low_complexity             # auto: 84% from chondro_2
+  chondro_10: fn1_matrix                # auto: 91% from chondro_8
+  chondro_11: low_complexity            # auto: 97% from chondro_10
+  chondro_12: dcn_matrix                # auto: 96% from chondro_9
+  chondro_13: low_complexity            # auto: 97% from chondro_11
+  chondro_14: myofibroblast             # auto: 96% from chondro_12
+  chondro_15: cycling                   # auto: 97% from chondro_13
+  osteo_0: mesothelial_like             # reviewed: merged D3 mesothelial-like (62%) + THY1+ KRT19+ (36%); UPK1B/UPK3B/KRT8/18
+  osteo_1: spp1_fxyd2_tubular_like      # auto: 94% from osteo_1
+  osteo_2: low_complexity               # auto: 98% from osteo_0
+  osteo_3: epithelial_pec_like          # reviewed: 64% epithelial / 25% acute-phase; CLDN7 KRT7 LCN2 MMP7
+  osteo_4: myofibroblast                # reviewed: 69% myofibroblast; TAGLN MYL9 CALD1 COL1A1; D4 71%
+  osteo_5: acute_phase                  # auto: 92% from osteo_3
+  osteo_6: low_complexity               # auto: 98% from osteo_5
+  osteo_7: low_complexity               # auto: 96% from osteo_8
+  osteo_8: thy1_krt19_stromal           # auto: 99% from osteo_2
+  osteo_9: cycling                      # auto: 98% from osteo_9
+  osteo_10: low_specificity_stromal     # reviewed: 75% low-specificity stromal; stability 0.67
+  osteo_11: fn1_matrix                  # auto: 91% from osteo_11
+  osteo_12: low_complexity              # auto: 82% from osteo_13
+  osteo_13: myofibroblast               # auto: 97% from osteo_14

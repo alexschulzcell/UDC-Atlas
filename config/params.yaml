@@ -1,0 +1,472 @@
+# Every threshold and parameter used in the analysis lives here.
+# Values marked TBD are set after inspecting the QC distributions (stage 01)
+# and are recorded in the Methods.
+
+seed: 42
+
+qc:
+  min_cells_per_gene: 3
+  ambient:
+    method: SoupX            # uses the library-level raw_feature_bc_matrix.h5
+    run_per: library         # all donors of a GEM well share one soup
+    cluster_resolution: 0.8  # quick per-library clustering that SoupX needs
+    n_pcs: 30
+  identity:
+    # 01_07: expression fingerprint of individuals. Within one library a gene is
+    # "on/off" if its highest sample has CPM >= onoff_high_cpm and its lowest
+    # CPM < onoff_low_cpm; samples are called on (>= high), off (< low) or
+    # ambiguous. On/off genes are typically deletion polymorphisms or strong eQTLs.
+    onoff_low_cpm: 1
+    onoff_high_cpm: 10
+  genotype:
+    # 01_08: SNP genotypes from the Cell Ranger BAMs. Candidate sites = 1000
+    # Genomes phase 3 SNPs with MAF > 5 % (cellsnp-lite list, paths$snp_panel),
+    # restricted to exons (TxDb hg38 knownGene) because 3' reads sit on exons.
+    panel_flank_bp: 0
+    # 01_08 counts only SNPs in the exons of highly expressed genes (rank by
+    # median CPM over all 16 samples): enough well-covered sites for identity.
+    # The very top genes are skipped: their depth (MALAT1 ~2 % of UMIs) costs
+    # most of the BAM reading time and adds nothing a site at 200 CPM lacks.
+    focus_skip_top_genes: 150
+    focus_top_genes: 1500    # autosomal, after the skipped ones
+    focus_top_x_genes: 100   # chrX outside the PARs, for the sex check
+    # cellsnp-lite mode 1a, one run per sample BAM (-R, reads at the focus sites)
+    sample_min_count: 5      # UMIs over the sample's cells to report a site
+    min_mapq: 20             # drops Cell Ranger multimappers (MAPQ 0-3)
+    max_depth: 100000        # reads per site and BAM; caps memory at very deep sites
+                             # (uncapped runs crashed the 7.6-GB WSL VM); allele-blind
+    threads: 8
+    bam_jobs: 1              # BAMs in parallel (results do not depend on it)
+    # site filter for vireo, over all cells of a library
+    min_maf: 0.1
+    min_count: 20            # UMIs
+    # vireo: unsupervised, n donors = individuals in the library (sample sheet)
+    # 01_09: pseudobulk genotype per sample (sum over its cells)
+    min_depth: 20            # UMIs at a site in one sample
+    hom_max_af: 0.1          # AF <= 0.1 -> 0/0, >= 0.9 -> 1/1
+    het_min_af: 0.2          # 0.2-0.8 -> 0/1; in between -> no call
+    min_shared_sites: 500    # sample pairs with fewer common calls are NA
+    # chrX pseudoautosomal regions (GRCh38), excluded from the X heterozygosity
+    par_x: [[10001, 2781479], [155701383, 156030895]]
+  doublets:
+    method: scDblFinder
+    run_per: library         # one GEM well = one library; doublets are
+                             # simulated within each sample (scDblFinder samples=)
+    # Expected doublet rate per sample: 10x CG000768 Rev A (GEM-X Universal 3'
+    # v4 4-plex OCM), p. 19: ~1.5 % per 1,000 cells recovered per sample ("per
+    # sample multiplet rate in one fourth of the total GEMs"). Each sample
+    # occupies its own quarter of the GEMs, so its multiplets are same-sample
+    # and invisible to OCM (replaces's 0.4 %/1,000 x 1/4).
+    rate_per_1000_per_sample: 0.015
+  filter:
+    # One gene floor for every sample. No distribution-shape-driven UMI cut:
+    # per-sample or per-library MAD cuts removed a low-RNA population in some
+    # donors / arms only (bimodal samples widen the MAD), which would create
+    # artificial donor and IGF1 differences.
+    min_genes: 300
+    # Mitochondrial cut: adaptive per library (median + nmads * MAD),
+    # bounded to [mt_threshold_min, mt_threshold_max]
+    mt_threshold_by: library
+    nmads: 3
+    mt_threshold_min: 10
+    mt_threshold_max: 20
+    # Intronic-UMI fraction cut: adaptive per library, same logic, bounded
+    intronic_threshold_min: 0.25
+    intronic_threshold_max: 0.50
+    remove_doublets: true
+  fragments:
+    # Cluster-level removal of cell fragments: clusters whose markers are
+    # dominated by ribosomal / mitochondrial / housekeeping genes and whose
+    # cells carry < half the library's median gene count. Run per library.
+    cluster_resolution: 0.8
+    n_pcs: 30
+    top_markers: 20
+    min_frac_rp_mt_markers: 0.6
+    max_rel_genes: 0.5
+    rp_mt_pattern: "^(MT-|RP[SL][0-9]|RPLP|EEF1A1|TPT1|FTL|FTH1|ACTB|ACTG1|GAPDH)"
+
+normalisation:
+  method: LogNormalize
+  scale_factor: 10000
+  n_hvg: 2000
+  # genotype-driven genes that separate donors without biology:
+  # chrY genes, XIST/TSIX, HLA genes (removed from the HVG set only)
+  hvg_exclude_chr: ["Y"]        # quoted: bare Y is parsed as TRUE by YAML
+  hvg_exclude_genes: [XIST, TSIX]
+  hvg_exclude_pattern: "^HLA-"
+  n_pcs_compute: 50
+  n_pcs: 30
+
+umap:
+  n_neighbors: 30
+  min_dist: 0.3
+
+integration:
+  across_conditions: false   # condition = library; never corrected
+  method: harmony
+  key: donor                 # donor is crossed with condition, so correcting
+                             # donor cannot remove the condition signal
+  use: harmony               # 02_01: donor kNN enrichment 3.5-3.7 uncorrected
+                             # vs 2.1-2.8 harmony; condition unchanged (2.5-3.6).
+                             # Donor effects are analysed on uncorrected counts.
+  mixing_k: 30
+
+clustering:
+  algorithm: louvain
+  resolution: 0.6            # provisional working resolution; revisit with sweep
+  resolution_sweep: [0.2, 0.4, 0.6, 0.8, 1.0, 1.2]
+  markers:
+    min_auc: 0.7             # a "specific" marker (presto AUC)
+    min_logfc: 0.5
+    min_pct_in: 25           # % of cluster cells expressing
+  low_quality_flag:
+    rel_genes_below: 0.5     # cluster median genes / library median genes
+    min_specific_markers: 3
+
+external_references:
+  # Large public atlases, read from <external_references> (paths.yaml).
+  limb_zhang2023:
+    # Zhang et al., Nature 635:668-678 (2024; online 2023), PMID 38057666,
+    # doi:10.1038/s41586-023-06806-x (verified 2026-09-23)
+    file: Limb_Nature2023_s41586-023-06806-x/221114LimbCellranger3annotated.minimal.h5ad
+    label: celltype
+    # skeletal lineage + mesenchymal / fibroblast counter-fates; immune,
+    # endothelial, erythroid, myogenic, neural, epithelial, low-quality and
+    # doublet labels are excluded
+    keep_celltypes: [MesCond, ChondroProg, RestingChon, ProlifChon, PrehyperChon,
+                     HyperChon, ArtiChon, InterZone, Perichon, OCP, OsteoB,
+                     Mes1, Mes2, Mes3, Mes4, TransMes, DistalMes, ProxMes,
+                     ISL1+Mes, RDH10+DistalMes, ADH+Fibro, STMN2+Fibro,
+                     MFAP5+Fibro, DermFibro, HOXC5+DermFibroProg, F10+DermFibroProg,
+                     Perimysium, TenoProg, Teno, InterMusFibro, NeuralFibro,
+                     SMC, Pericyte, SMProg]
+    max_cells_per_type: 800  # subsample for a manageable reference; rare types kept whole
+    min_cells_per_type: 20   # drop types too small to train on (HyperChon has 14)
+
+annotation:
+  # Every condition is annotated against every reference (cross-condition
+  # mapping is the baseline for fidelity). All references are built by stage 00
+  # ("objects:"; 00_04-00_07 reproduce the earlier legacy files exactly).
+  references:
+    hpca:
+      file: "objects:00_references/00_01_hpca.rds"
+      label: label.main
+      mapref: null           # bulk microarray reference: SingleR only
+    kidney:
+      file: "objects:00_references/00_04_kidney_singler.rds"
+      mapref: "objects:00_references/00_04_kidney_mapref.rds"
+      label: label.fine      # PEC, PODO, PT, PT_VCAM1, TAL, ... (author types)
+      mapref_label: label.main
+    urothelium:
+      file: "objects:00_references/00_05_urothelium_singler.rds"
+      mapref: "objects:00_references/00_05_urothelium_mapref.rds"
+      label: label.main
+      mapref_label: label.main
+    cartilage_ji2019:
+      file: "objects:00_references/00_06_cartilage_ji2019_singler.rds"
+      mapref: "objects:00_references/00_06_cartilage_ji2019_mapref.rds"
+      label: label.main
+      mapref_label: label.main
+    bone_marrow_msc:
+      file: "objects:00_references/00_07_bone_marrow_msc_singler.rds"
+      mapref: "objects:00_references/00_07_bone_marrow_msc_mapref.rds"
+      label: label.main
+      mapref_label: label.main
+    limb_zhang2023:
+      file: "objects:00_references/00_03_limb_singler.rds"
+      mapref: "objects:00_references/00_03_limb_mapref.rds"
+      label: label.main      # 33 author cell types
+      mapref_label: label.main
+      # coarse lineage grouping of the author labels, defined here (not by the
+      # authors); used for summaries only
+      coarse_groups:
+        chondrogenic: [MesCond, ChondroProg, RestingChon, ProlifChon, PrehyperChon,
+                       ArtiChon, InterZone, Perichon]
+        osteogenic: [OCP, OsteoB]
+        limb_mesenchyme: [Mes1, Mes2, Mes3, Mes4, TransMes, DistalMes, ProxMes,
+                          ISL1+Mes, RDH10+DistalMes]
+        fibroblast_tendon: [ADH+Fibro, STMN2+Fibro, MFAP5+Fibro, DermFibro,
+                            HOXC5+DermFibroProg, F10+DermFibroProg, Perimysium,
+                            TenoProg, Teno, InterMusFibro, NeuralFibro]
+        mural: [SMC, Pericyte, SMProg]
+  singler:
+    de_method_sc: wilcox     # single-cell references (SingleR recommendation)
+    aggr_ref: true           # pseudo-bulk aggregation of sc references (speed)
+  mapping:
+    dims: 30
+    k_weight: 50
+    mapping_score: true      # Seurat MappingScore: does the reference contain
+                             # anything like this cell at all?
+  min_prediction_score: 0.5  # reported, never used to exclude cells
+
+states:
+  # Fate catalogue: sub-clustering within each condition (one library each)
+  per: condition
+  resolution_sweep: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
+  # chosen resolution (02_06) = the highest in the sweep at which at least
+  # min_frac_cells_stable of the cells lie in reproducible states (median
+  # Jaccard over subsamples >= min_stability). States below min_cells_state
+  # are reported as "minor" and do not block a resolution. (The first rule,
+  # "every state >= 0.6", let single 30-cell clusters veto whole resolutions.)
+  min_stability: 0.6
+  min_frac_cells_stable: 0.95
+  stability_boot: 10
+  stability_frac: 0.8
+  k_neighbors: 20
+  min_cells_state: 50        # smaller clusters are merged into "unresolved" for reporting
+  top_markers: 15
+
+undiff_identity:
+  # Marker panels for the undifferentiated-UDC dot plot (groups in display
+  # order). Negative ISCT markers are included on purpose.
+  marker_groups:
+    "MSC (ISCT)":   [NT5E, THY1, ENG, CD44, PTPRC, CD34, CD14, HLA-DRA]
+    "PEC":          [CLDN1, PAX8, PAX2, CD24, VCAM1, CFH, ALDH1A2, PROM1]
+    "Tubule":       [LRP2, CUBN, FXYD2, SLC12A1, UMOD, AQP1]
+    "Podocyte":     [NPHS1, NPHS2, PODXL, WT1]
+    "Urothelium":   [KRT7, UPK1B, UPK3B, TP63]
+    "Epithelial / EMT": [EPCAM, CDH1, KRT8, KRT18, KRT19, VIM, CDH2, ZEB1, SNAI2]
+    "Pluripotency": [POU5F1, NANOG]
+  # module scores summarised per fate (from 02_04)
+  modules: [kidney__parietal_epithelial_cell, kidney__proximal_tubule, kidney__podocyte,
+            urothelium__urothelium_general, emt__epithelial_identity, emt__emt_program,
+            undifferentiated_msc__undifferentiated_msc, undifferentiated_msc__senescent,
+            undifferentiated_msc__fibrotic_myofibroblast]
+  # origin scorecard: mapping references compared
+  origin_references: [kidney, urothelium, bone_marrow_msc, limb_zhang2023]
+  depth_control_min_rel_genes: 0.8
+  mapping_score_ok: 0.5
+
+kidney_injury:
+  # Undifferentiated UDCs vs. kidney injury states (03_04; Fig 2G, S4A, S4C). Descriptive.
+  depth_control_min_rel_genes: 0.8   # relative to the condition median
+  min_cells_unit: 20                 # donor or fate pseudobulks need at least this many cells
+  kirita:                            # mouse ischaemia-reperfusion time course (Kirita et al. 2020, GEO GSE139107)
+    dir: Kirita2020_GSE139107        # under external_references
+    times: [control, 4hours, 12hours, 2days, 14days, 6weeks]
+    time_labels: {control: "Sham", 4hours: "4 h", 12hours: "12 h", 2days: "2 d", 14days: "14 d", 6weeks: "6 wk"}
+    groups:                          # author cell types summed per time point (all groups, so that a shared
+                                     # injury response is not mistaken for a cell-type match)
+      "Healthy PT": [PTS1, PTS2, PTS3]
+      "Injured PT": [NewPT1, NewPT2]
+      "Thin limb and TAL": [DTL-ATL, MTAL, CTAL1, CTAL2]
+      "Distal tubule": [DCT, DCT-CNT, CNT]
+      "Collecting duct": [PC1, PC2, ICA, ICB]
+      "PEC": [PEC]
+      "Podocyte": [Pod]
+      "Urothelium": [Uro]
+      "Fibroblast": [Fib]
+      "Endothelium": [EC1, EC2]
+    min_counts: 20000                # pseudobulks with fewer UMIs are dropped
+    n_var_genes: 2000                # most variable shared genes (across the mouse pseudobulks) for the correlation
+  klocke:                            # human AKI urine sediment (Klocke et al. 2022), kidney-cell cluster markers
+    file: Klocke2022_urine_AKI/DEG_kidney_urine_cells.rds   # under external_references
+    max_padj: 0.05
+    min_log2fc: 0.5
+    min_pct_in: 0.3
+    n_markers: 50
+  matched_null:                      # marker-set score against expression-matched random gene sets
+    n_perm: 1000
+    n_bins: 20                       # bins of mean expression in the KPMP kidney reference (independent of UDCs)
+  hox_renal: [HOXA10, HOXA11, HOXC10, HOXC11, HOXD10, HOXD11]   # metanephric/renal HOX code
+  hox_distal: [HOXA13, HOXB13, HOXD13]                            # posterior (urogenital sinus-derived) HOX code
+
+progenitor_features:
+  # Stage 03, script 03_02. Stem/progenitor-associated features at the
+  # transcript level, descriptive only: RNA of a surface marker is not the
+  # protein, and none of this is a functional stemness test.
+  depth_control_min_rel_genes: 0.8   # relative to the condition median
+  # Seurat's Phase calls S/G2M for any score > 0 (57-63 % of cells here, mostly
+  # noise around 0); a cell counts as cycling only with max(S, G2M score) above
+  # this value (> 3 SD of the noise mode; 2026-09-24 exploration)
+  cycling_min_score: 0.1
+  proliferation_markers: [MKI67, TOP2A]   # orthogonal check of the cycling fraction
+  isct_positive: [NT5E, THY1, ENG, CD44]                        # CD73, CD90, CD105, CD44
+  isct_negative: [PTPRC, CD34, CD14, ITGAM, CD19, CD79A, HLA-DRA]  # CD45, CD34, CD14/CD11b, CD19/CD79a, HLA-DR
+  renal_progenitor_pair: [CD24, PROM1]   # CD24+ CD133+ parietal epithelial progenitors (Sagrinati et al. 2006)
+  pluripotency: [POU5F1, NANOG, LIN28A, SOX2]
+  cytotrace2:
+    species: human
+    run_unit: sample                 # one run per sample, so kNN smoothing never mixes donors or libraries
+    potency_levels: [Differentiated, Unipotent, Oligopotent, Multipotent, Pluripotent, Totipotent]   # six equal score bins (package definition)
+    batch_size: 10000
+    smooth_batch_size: 1000
+    seed: 42
+
+lineage_fidelity:
+  depth_control_min_rel_genes: 0.8     # relative to the condition median
+  references: [limb_zhang2023, bone_marrow_msc, cartilage_ji2019]
+  mapping_score_ok: 0.5
+  # Label check (04_02): does a transferred label carry the genes that define it in its own
+  # reference? Markers per label from the reference (label vs all other labels, presto Wilcoxon);
+  # recovery per marker = (% atlas - % other reference cells) / (% label cells - % other), clipped
+  # to [0, 1]; label recovery = mean over its markers. Near 0 rejects a label; it cannot prove one.
+  label_check:
+    references: [kidney, cartilage_ji2019, limb_zhang2023, bone_marrow_msc]   # kidney = control (PEC, Fig 2)
+    n_markers: 30
+    marker_min_pct_in: 50        # % of the label's reference cells detecting the gene
+    marker_min_pct_diff: 20      # percentage points above the other reference cells
+    marker_max_pct_out: 40       # at most this % of the other reference cells (stricter cuts leave too few markers for labels sharing genes with a sister class, e.g. Osteo-MSC)
+    min_markers: 10              # labels with fewer markers are not scored
+    ubiquitous_min_pct: 50       # genes detected in >= this % of cells ...
+    ubiquitous_min_refs: 2       # ... of at least this many OTHER references are not markers (housekeeping-like)
+    atlas_ubiquitous_min_pct: 80 # genes detected in >= this % of atlas cells in every condition are not markers
+    marker_max_padj: 0.01
+    ref_max_cells_per_label: 500 # reference cells per label for the marker test (subsampled, seed)
+    min_cells_unit: 30           # donor x condition x label units below this are not scored
+    display_min_frac: 0.10       # Fig 3C/4C: labels carried by >= this share of a donor's cells (undiff or induced)
+    control_labels:              # Fig 3C/4C: positive / negative control from the origin reference (Fig 2)
+      kidney: [parietal epithelial cell, epithelial cell of proximal tubule]
+  lineages:
+    chondro:
+      markers: [SOX9, SOX5, SOX6, COL2A1, ACAN, COL9A2, COL11A1, COMP, HAPLN1, MATN3,
+                PRG4, COL10A1, IHH, PTH1R]
+      response_markers: [DCN, BGN, LUM, VCAN]   # Fig 3F block "Fibrous matrix": proteoglycans of the induced response
+      intended_modules: [cartilage__condensation, cartilage__chondrogenic]
+      drift_modules: [cartilage__fibrocartilage, cartilage__hypertrophic_chondrocyte,
+                      cartilage__osteogenic, fibroblast__myofibroblast,
+                      inducer_response__tgfb_response,
+                      inducer_response__glucocorticoid_response]
+      target_labels:            # reference labels that count as "on target"
+        limb_zhang2023: [MesCond, ChondroProg, RestingChon, ProlifChon, PrehyperChon,
+                         ArtiChon, InterZone, Perichon]
+        # fibrocartilage (FC) excluded: it is the drift fate, not the target
+        cartilage_ji2019: [HomC, ProC, RegC, preHTC, HTC, EC]
+    osteo:
+      markers: [RUNX2, SP7, ALPL, COL1A1, IBSP, BGLAP, SPP1, PHEX, DMP1, SPARC]
+      intended_modules: [bone__early_osteoblast, bone__osteogenic, bone__osteocyte]
+      drift_modules: [bone__adipogenic, bone__chondrogenic, bone__fibrotic,
+                      inducer_response__glucocorticoid_response,
+                      inducer_response__bmp_response]
+      target_labels:
+        limb_zhang2023: [OCP, OsteoB]
+        bone_marrow_msc: [Osteo-MSC, Osteoblast, OsteoFibro-MSC]
+
+dynamics:
+  # trajectory applicability: do conditions share kNN neighbourhoods?
+  knn_k: 30
+  bridge_min_foreign: 0.1    # a "bridge" cell has >= 10 % neighbours from another condition
+  # verdict on the share of bridge cells between two conditions (per donor)
+  verdict_shared: 0.05       # >= 5 %: shared neighbourhoods, a trajectory can be fitted
+  verdict_weak: 0.01         # 1-5 %: weak; < 1 %: separate islands
+  limb_axis: [MesCond, ChondroProg, RestingChon, ProlifChon, PrehyperChon]
+  limb_side: [ArtiChon, InterZone, Perichon]
+  limb_osteo: [OCP, OsteoB]
+  # induction response: pseudobulk per donor x condition, edgeR QL,
+  # design ~ donor + condition (paired, n = 4). Condition = library: the
+  # response includes any library effect (reported as a limitation).
+  de_fdr: 0.05
+  de_min_abs_logfc: 1
+  gsea_collection: H        # MSigDB hallmarks via msigdbr
+  gsea_min_size: 15
+  gsea_max_size: 500
+  # fate correspondence: pseudobulk per donor x fate, Spearman on HVGs
+  correspondence_min_cells: 30
+  # induction progress: per donor, the position of every induced cell on
+  # the axis from the donor's undifferentiated centroid (0) to its induced
+  # centroid (1) in the uncorrected PCA. Gene trends along progress are
+  # computed within the induced library only (no library confound) and
+  # compared with the paired pseudobulk response (05_02).
+  progress:
+    conditions: [chondro, osteo]
+    dims: 30
+    undiff_like_below: 0.5   # cells with progress < 0.5 are reported as undiff-like
+    intermediate_band: [0.25, 0.75]   # a continuum would populate this band
+    gene_min_abs_rho: 0.2
+    gene_min_donors: 3       # trend in the same direction in >= 3 of 4 donors
+
+donor_variation:
+  # Stage 06, strictly descriptive: donor differences are reported as
+  # associations; n = 4 donors, no inference about causes.
+  # Variance partition on the 4 x 3 pseudobulk logCPM (05_02): balanced
+  # two-way layout, SS(donor) + SS(condition) + SS(residual = donor x condition).
+  donor_dominant_frac: 0.5     # a gene is "donor-dominated" above this fraction
+  # on/off genes (e.g. deletion polymorphisms such as GSTM1): lowest donor
+  # < onoff_max_low CPM and highest donor > onoff_min_high CPM in every
+  # condition; reported separately, as genotype-like
+  onoff_max_low_cpm: 1
+  onoff_min_high_cpm: 10
+  top_persistent_genes: 40     # donor genes shown in the heatmap
+  persistent_min_mean_logcpm: 3  # persistent donor genes: expressed (CPM >= 8)
+  min_cells_fate_unit: 20      # donor x condition x fate cells for composition
+
+modules:
+  # curated signature YAMLs in <references>/gene_sets (not _legacy_arms)
+  method: AddModuleScore
+  n_ctrl: 50
+  n_bins: 24
+  min_genes_present: 3
+
+pseudobulk:
+  min_cells_per_unit: 10
+
+col2a1_igf1:
+  # Stage 07. Patient cells (P1, P2 +/- IGF1, one library) are projected
+  # onto the atlas chondro fate catalogue, never integrated. n = 2
+  # patients: effect sizes only, no p-values as evidence.
+  reference_condition: chondro
+  depth_control_min_rel_genes: 0.8   # relative to the cell's own library median
+  mapping_score_ok: 0.5
+  reference_reduction: harmony      # the space of the Fig 3 chondro UMAP (harmony keeps the PCA loadings)
+  sensitivity_reduction: pca        # label transfer repeated in the uncorrected PCA
+  min_cells_fate_unit: 20            # sample x fate cells for a within-fate pseudobulk
+  composition_pseudocount: 0.5       # cells added per fate before log proportions
+  range_min_margin: 0.02             # patient fraction counts as above/below the healthy range only beyond this margin (2 percentage points)
+  short_report_states: annotations/col2a1_short_report_cell_states/cell_states.csv   # <references>/..., Fig S6
+  expression_min_cpm: 10             # genes in the expression vectors: CPM >= this in every unit;
+                                     # genotype genes (chrY, XIST/TSIX, HLA) excluded. Set with the
+                                     # gate, before any stage-07 expression result
+  off_atlas:
+    # A patient cell is "off-atlas" when its mapping score onto the chondro
+    # catalogue lies below the calibrated threshold, both at full depth and
+    # after down-sampling to atlas depth. Calibration: every healthy donor is
+    # mapped onto the other three (leave-one-donor-out, reference rebuilt
+    # without it); threshold = this quantile of the held-out mapping scores
+    # (depth-controlled cells). Donor-specific states therefore set the bar.
+    calibration_quantile: 0.05
+    downsample_to: reference_median_umi
+    full_atlas_object: 02_02_atlas_clustered.rds   # all 3 conditions, for "which condition"
+  # Rescue gate, fixed on 2026-09-24 BEFORE any stage-07 result was computed.
+  # The rescue vector enters the main figure only if every criterion holds,
+  # globally, for both the composition and the expression vector:
+  #   1. -cos(delta_disease, delta_igf1) > min_neg_cos in both patients
+  #   2. -cos exceeds the largest |cos| between delta_igf1 and the four
+  #      leave-one-out healthy-donor deviations (D_i - mean of the other three)
+  #   3. the sign agrees between the depth-controlled and the all-cell analysis
+  # Otherwise: supplement plus one sentence.
+  rescue_gate:
+    min_neg_cos: 0
+    require_both_patients: true
+    donor_null: leave_one_out
+    require_depth_sign_agreement: true
+  # Bias control (added after the gate result, descriptive only; does not change
+  # the gate): delta_disease and delta_igf1 share the untreated sample, whose noise
+  # enters both with opposite sign and makes -cos positive without any effect.
+  # Split-half: untreated cells are split at random; one half gives delta_disease,
+  # the other the baseline of delta_igf1.
+  split_half_n: 20
+
+reference_builds:
+  # Stage 00, public downloads under <reference_downloads> (docs/DATA_SOURCES.md).
+  # Mapping references use the shared recipe (R/references.R::seurat_mapref) with
+  # params$normalisation n_hvg / n_pcs and the seed.
+  kidney:
+    # Lake et al. 2023, PMID 37468583; CELLxGENE KPMP (log-normalised X only)
+    h5ad: KidneyRef_Lake2023_KPMP_CELLxGENE/KidneyRef_KPMP_Lake2023.h5ad
+    label_main: cell_type
+    label_fine: author_cell_type
+  urothelium:
+    # Santo et al. 2025, PMID 39850354; CELLxGENE (log-normalised X only)
+    h5ad: UrotheliumRef_CELLxGENE_iScience2025/UrotheliumRef_bladder_iScience2025.h5ad
+    label_main: cell_type
+    label_fine: author_cell_type
+  cartilage_ji2019:
+    # Ji et al. 2019, PMID 30026257; GEO GSE104782 (UMI counts + author clusters)
+    counts: ChondroRef_Ji2019_GSE104782/GSE104782_allcells_UMI_count.txt.gz
+    labels: ChondroRef_Ji2019_GSE104782/GSE104782_Table_Cell_quality_information_and_clustering_information.xlsx
+    label_cell_col: Cell
+    label_col: Cluster
+  bone_marrow_msc:
+    # Bandyopadhyay et al. 2024, PMID 38714197; GEO GSE253355 (MSC subset, Seurat)
+    rds: OsteoRef_Bandyopadhyay2024_GSE253355/GSE253355_MSC_Subset_Seurat.rds
+    label_col: cluster_anno

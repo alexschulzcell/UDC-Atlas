@@ -1,0 +1,11 @@
+# Copy to config/paths.yaml (gitignored) and adjust.
+# Relative paths are resolved against the repository root.
+data_raw:   ../01_data_raw          # 10x outputs; samples.csv h5_path values are relative to this
+references: ../02_references        # reference atlases, gene sets, networks
+objects:    ../03_objects           # large intermediate objects (regenerable)
+results:    ../04_results           # tables and figure panels
+external_references: null           # large atlases (embryonic limb), e.g. "/data/references"
+reference_downloads: null   # folder with the public downloads of the kidney, urothelium, cartilage and bone-marrow references (00_04-00_07)
+bams:        "/data/udc_atlas/bams"          # Cell Ranger BAMs, same layout as data_raw
+bams_col2a1: "/data/udc_atlas/bams_col2a1"   # patient BAMs (per_sample_outs/...)
+snp_panel:   "/data/references/genome1K.phase3.SNP_AF5e2.chr1toX.hg38.vcf.gz"   # 1000G SNPs MAF > 5 % (sourceforge.net/projects/cellsnp/files/SNPlist)

@@ -1,0 +1,102 @@
+# Display labels used by all figure scripts (one name for one thing in every
+# figure). Fates and states: config/state_names.yaml.
+
+conditions:
+  long:   {undiff: "Undifferentiated", chondro: "Chondrogenic", osteo: "Osteogenic"}
+  short:  {undiff: "Undiff.", chondro: "Chondro.", osteo: "Osteo."}
+  letter: {undiff: "U", chondro: "C", osteo: "O"}
+
+patient_samples:
+  P1-chondro: "P1"
+  P1-chondro-IGF1: "P1 + IGF1"
+  P2-chondro: "P2"
+  P2-chondro-IGF1: "P2 + IGF1"
+
+references:
+  kidney: "Kidney (KPMP)"
+  urothelium: "Bladder urothelium"
+  limb_zhang2023: "Embryonic limb"
+  bone_marrow_msc: "Bone-marrow MSC"
+  cartilage_ji2019: "Articular cartilage"
+  hpca: "Human Primary Cell Atlas"
+
+# reference cell-type labels where the author label is too long for a matrix row
+reference_labels:
+  parietal epithelial cell: "PEC"
+  epithelial cell of proximal tubule: "Proximal tubule"
+  kidney loop of Henle thick ascending limb epithelial cell: "Thick ascending limb"
+  fibroblast: "Fibroblast"
+
+# curated modules (02_04); the panel is added in brackets only where the same
+# programme exists in two panels
+modules:
+  bone__early_osteoblast: "Early osteoblast"
+  bone__osteogenic: "Osteogenic"
+  bone__osteocyte: "Osteocyte"
+  bone__chondrogenic: "Chondrogenic (bone panel)"
+  bone__adipogenic: "Adipogenic"
+  bone__fibrotic: "Fibrotic"
+  bone__residual_undiff: "Residual undiff. (bone panel)"
+  bone__proliferative: "Proliferative (bone panel)"
+  cartilage__condensation: "Condensation"
+  cartilage__chondrogenic: "Chondrogenic"
+  cartilage__superficial_zone: "Superficial zone"
+  cartilage__hypertrophic_chondrocyte: "Hypertrophic chondrocyte"
+  cartilage__fibrocartilage: "Fibrous ECM"   # Ji FC panel: COL1/3/5, FN1, POSTN, LUM, DCN (renamed 2026-09-29)
+  cartilage__osteogenic: "Osteogenic (cartilage panel)"
+  cartilage__residual_undiff: "Residual undiff. (cartilage panel)"
+  cartilage__proliferative: "Proliferative (cartilage panel)"
+  emt__epithelial_identity: "Epithelial identity"
+  emt__emt_program: "EMT programme"
+  fibroblast__fibroblast: "Fibroblast"
+  fibroblast__myofibroblast: "Myofibroblast"
+  inducer_response__tgfb_response: "TGF-β response"
+  inducer_response__glucocorticoid_response: "Glucocorticoid response"
+  inducer_response__bmp_response: "BMP response"
+  kidney__proximal_tubule: "Proximal tubule"
+  kidney__parietal_epithelial_cell: "Parietal epithelium"
+  kidney__descending_thin_limb: "Descending thin limb"
+  kidney__podocyte: "Podocyte"
+  undifferentiated_msc__undifferentiated_msc: "MSC core (ISCT)"
+  undifferentiated_msc__senescent: "Senescence (SenMayo)"
+  undifferentiated_msc__fibrotic_myofibroblast: "Fibrotic myofibroblast"
+  urothelium__urothelium_general: "Urothelium"
+  urothelium__umbrella_cell: "Umbrella cell"
+  urothelium__basal_cell: "Urothelial basal cell"
+
+# MSigDB hallmark short names (prefix HALLMARK_ dropped)
+hallmarks:
+  EPITHELIAL_MESENCHYMAL_TRANSITION: "EMT"
+  OXIDATIVE_PHOSPHORYLATION: "Oxidative phosph."
+  CHOLESTEROL_HOMEOSTASIS: "Cholesterol homeost."
+  TNFA_SIGNALING_VIA_NFKB: "TNF-α via NF-κB"
+  INTERFERON_ALPHA_RESPONSE: "IFN-α response"
+  INTERFERON_GAMMA_RESPONSE: "IFN-γ response"
+  IL6_JAK_STAT3_SIGNALING: "IL-6/JAK/STAT3"
+  IL2_STAT5_SIGNALING: "IL-2/STAT5"
+  PI3K_AKT_MTOR_SIGNALING: "PI3K/AKT/mTOR"
+  MTORC1_SIGNALING: "mTORC1"
+  G2M_CHECKPOINT: "G2M checkpoint"
+  E2F_TARGETS: "E2F targets"
+  MYC_TARGETS_V1: "MYC targets V1"
+  MYC_TARGETS_V2: "MYC targets V2"
+  UV_RESPONSE_UP: "UV response up"
+  UV_RESPONSE_DN: "UV response down"
+  ESTROGEN_RESPONSE_EARLY: "Estrogen early"
+  ESTROGEN_RESPONSE_LATE: "Estrogen late"
+  XENOBIOTIC_METABOLISM: "Xenobiotic metab."
+  FATTY_ACID_METABOLISM: "Fatty acid metab."
+  BILE_ACID_METABOLISM: "Bile acid metab."
+  ALLOGRAFT_REJECTION: "Allograft rejection"
+  INFLAMMATORY_RESPONSE: "Inflammatory resp."
+  APICAL_JUNCTION: "Apical junction"
+  REACTIVE_OXYGEN_SPECIES_PATHWAY: "ROS pathway"
+  TGF_BETA_SIGNALING: "TGF-β signalling"
+  UNFOLDED_PROTEIN_RESPONSE: "Unfolded protein resp."
+  KRAS_SIGNALING_UP: "KRAS up"
+  KRAS_SIGNALING_DN: "KRAS down"
+  WNT_BETA_CATENIN_SIGNALING: "WNT/β-catenin"
+  NOTCH_SIGNALING: "NOTCH"
+  HEDGEHOG_SIGNALING: "Hedgehog"
+  ANDROGEN_RESPONSE: "Androgen response"
+  P53_PATHWAY: "p53 pathway"

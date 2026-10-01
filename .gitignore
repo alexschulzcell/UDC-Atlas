@@ -1,0 +1,45 @@
+# Local paths (machine-specific)
+config/paths.yaml
+
+# Data, objects, results never live in the repo
+*.h5
+*.h5ad
+*.rds
+*.RData
+*.loom
+*.mtx
+*.mtx.gz
+*.bam
+*.bai
+*.cloupe
+*.parquet
+data/
+results/
+objects/
+output/
+
+# Figures are regenerated, not committed (drop this line for a final release, if wanted)
+*.tif
+*.tiff
+*.pdf
+*.png
+
+# R / renv
+.Rhistory
+.Rproj.user/
+.RData
+renv/library/
+renv/staging/
+renv/local/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/

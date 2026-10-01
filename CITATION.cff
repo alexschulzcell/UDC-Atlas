@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+title: "UDC-Atlas: analysis code for a single-cell atlas of urine-derived cells under skeletal induction"
+message: "If you use this software, please cite the accompanying manuscript."
+type: software
+authors:
+  - given-names: Alexander
+    family-names: Schulz
+    orcid: "https://orcid.org/0009-0009-2605-4350"
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+  - given-names: Emily M.
+    family-names: Brockmann
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+  - given-names: Michael
+    family-names: Schubert
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+  - given-names: Arif B.
+    family-names: Ekici
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+  - given-names: Steffen
+    family-names: Uebe
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+  - given-names: Christian T.
+    family-names: Thiel
+    orcid: "https://orcid.org/0000-0003-3817-7277"
+    affiliation: >-
+      Institute of Human Genetics, Universitätsklinikum Erlangen,
+      Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
+license: MIT
+version: 0.1.0
+keywords:
+  - urine-derived cells
+  - urine-derived stem cells
+  - label transfer
+  - single-cell RNA sequencing
+  - chondrogenesis
+  - osteogenesis
+  - COL2A1
+  - IGF1
+repository-code: "https://github.com/alexschulzcell/UDC-Atlas"
