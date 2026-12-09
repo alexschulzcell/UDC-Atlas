@@ -7,9 +7,10 @@ Inputs  : <results>/06_donor_variation/06_01_persistent_donor_genes.csv
           <results>/05_dynamics/05_03_inducer_response_genes.csv
           <results>/06_donor_variation/06_03_leave_one_donor_out_{partition,persistence}.csv
           <results>/07_col2a1_igf1/07_05_single_donor_calls.csv
+          <results>/07_col2a1_igf1/07_06_false_alarm_{curve,comparisons}.csv, 07_06_beyond_range.csv
           config/gene_sets/inducer_response.yaml, config/params.yaml
 Outputs : <results>/tables/additional_file_3.xlsx
-Feeds   : Additional file 3 (sheets A-E)
+Feeds   : Additional file 3 (sheets A-F)
 Runtime : seconds
 """
 import csv
@@ -134,6 +135,27 @@ sheet("E patient calls", ["patient_sample", "state", "compared_with", "patient_s
         num(r["frac"]), num(r["frac_ref"]), flag(r["different"]), r["direction"]] for r in sc],
       [18, 22, 16, 14, 14, 16, 10])
 
+# F: false alarms among healthy donors
+fc = read_csv(RES / "07_col2a1_igf1" / "07_06_false_alarm_curve.csv")
+RULE = {"rule": "Fig. 4 rule (>= 5 points; k = 1 also >= 2-fold)", "range": ">= 5 points beyond the range",
+        "strict": "any difference (strictly outside the range)"}
+f = [["summary", "observed" if r["source"] == "empirical" else "expected, 2/(k+1)", int(r["k"]), RULE[r["rule"]],
+      num(r["rate_state"]), num(r["rate_any"]), None if r["n_comparisons"] in ("", "NA") else int(r["n_comparisons"]),
+      None, None, None, None, None, None]
+     for r in fc]
+for r in read_csv(RES / "07_col2a1_igf1" / "07_06_false_alarm_comparisons.csv"):
+    f.append(["healthy vs k others", r["held_out"] + " vs " + r["subset"], int(r["k"]), None, None, None, None,
+              names.get(r["fate"], {}).get("short", r["fate"]), num(r["frac"]), num(r["lo"]), num(r["hi"]),
+              num(r["excess_pp"], 1), flag(r["call_rule"])])
+for r in read_csv(RES / "07_col2a1_igf1" / "07_06_beyond_range.csv"):
+    if r["kind"] == "patient":
+        f.append(["patient vs all four", r["unit"] + " vs D1+D2+D3+D4", 4, None, None, None, None,
+                  names.get(r["fate"], {}).get("short", r["fate"]), num(r["frac"]), num(r["lo"]), num(r["hi"]),
+                  num(abs(float(r["signed_pp"])), 1), flag(r["call"])])
+sheet("F false alarms", ["block", "comparison", "k_controls", "rule", "share_states_called", "share_comparisons_any_call",
+      "n_comparisons", "state", "share", "range_min", "range_max", "points_beyond_range", "called_different"],
+      f, [18, 26, 10, 40, 16, 18, 12, 22, 10, 10, 10, 14, 14])
+
 # README first
 sd = params["col2a1_igf1"]["single_donor_comparison"]
 readme = wb["Sheet"]
@@ -154,6 +176,10 @@ for line in [
     ["E patient calls", f"COL2A1 patient samples vs single healthy donors and vs the four-donor range (difference "
      f">= {sd['min_pp']} percentage points and >= {sd['min_fold']}-fold against one donor; >= {sd['min_pp']} points "
      "outside the min-max range against four). Backs Fig. 4b, c and Fig. S4."],
+    ["F false alarms", "A healthy donor compared with every subset of k = 1-3 other healthy donors, per cell state "
+     "(transferred labels; same rules as for the patients). Every call is a false alarm. Summary rows give the "
+     "share of states called and the share of comparisons with at least one call; expected values without "
+     "tolerance are 2/(k+1). Patient rows give the distance beyond the four-donor range. Backs Fig. S5."],
     [],
     ["IDs", "D1-D4 healthy donors; P1, P2 COL2A1 patients. Media: expansion, chondrogenic, osteogenic."],
 ]:

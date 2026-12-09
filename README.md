@@ -17,7 +17,7 @@ Urine-derived cells (UDCs) are a non-invasive source of patient cells for diseas
 | Donor or medium? | Without any batch correction, the donor explains as much expression variance as the medium: 61 % of the most variable genes are led by the donor (56–69 % with any one donor left out). | Fig. 1, Fig. S2 |
 | Identity | Each donor contributes a kidney-like identity (renal HOX code, mapping to kidney rather than urothelium) with its own mix of cell states. | Fig. 2, Fig. S3a |
 | Persistence | A donor's deviation from the others is kept in every medium (r = 0.71), while all four donors respond to both induction media with shared glucocorticoid, TGF-β and matrix programmes. | Fig. 3, Fig. S3b |
-| Yardstick | Cells of two *COL2A1* patients, projected onto the atlas, are read against the range of all four healthy donors. Single healthy donors as controls give spurious calls or miss differences. | Fig. 4, Fig. S4 |
+| Yardstick | Cells of two *COL2A1* patients, projected onto the atlas, are read against the range of all four healthy donors. Single healthy donors as controls give spurious calls or miss differences; healthy donors compared with each other show how false calls fall with every added control. | Fig. 4, Fig. S4, Fig. S5 |
 
 Donor differences are described as associations; condition and library coincide by design, so medium effects are condition-associated.
 
@@ -35,8 +35,8 @@ analysis/    numbered stages; each script reads only outputs of earlier stages
   04_lineage_fidelity/   canonical lineage genes; label check of transferred reference labels
   05_dynamics/           pseudobulk response to the induction media
   06_donor_variation/    variance partition (donor vs medium), leave-one-donor-out, persistence, pseudobulk PCA
-  07_col2a1_igf1/        projection of patient cells, off-atlas calibration, comparison with healthy donors
-figures/     one script per figure (fig_1 … fig_4, fig_s1 … fig_s4); reads result tables, computes nothing
+  07_col2a1_igf1/        projection of patient cells, off-atlas calibration, comparison with healthy donors, false alarms
+figures/     one script per figure (fig_1 … fig_4, fig_s1 … fig_s5); reads result tables, computes nothing
 tables/      Additional file 3 (supplementary tables); reads result tables, computes nothing
 docs/        data sources and citations
 ```

@@ -376,6 +376,12 @@ col2a1_igf1:
     min_fold: 2
     pseudocount: 0.005               # on fractions (= 0.5 percentage points)
     min_frac_any: 0.02
+  false_alarm:
+    # Healthy vs healthy: each donor held out and called against every subset
+    # of k other donors with the rules above (k = 1: single-donor rule; k >= 2:
+    # range rule). Every call is a false alarm. Theory without tolerance for
+    # exchangeable donors: P(new donor outside range of k) = 2 / (k + 1).
+    k_max_theory: 20
   off_atlas:
     # A patient cell is "off-atlas" when its mapping score onto the chondro
     # catalogue lies below the calibrated threshold, both at full depth and
