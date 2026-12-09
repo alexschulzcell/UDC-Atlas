@@ -12,6 +12,7 @@
 #           <results>/06_donor_variation/06_01_fate_composition.csv
 #           <results>/06_donor_variation/06_03_leave_one_donor_out_persistence.csv
 #           <results>/05_dynamics/05_03_inducer_response_genes.csv
+#           <results>/05_dynamics/05_03_inducer_response_set_median.csv
 #           <results>/05_dynamics/05_02_response_summary.csv
 #           config/state_names.yaml, config/labels.yaml
 # Outputs : <results>/figures/fig_3_identity_persists.{pdf,png,tif}
@@ -101,16 +102,26 @@ pB <- fix_panel(pB, 42, diff(YLIM) * TILE)
 GC <- c("FKBP5", "TSC22D3", "ZBTB16", "PER1"); TG <- c("SERPINE1", "SMAD7", "SKIL"); MX <- c("DCN", "LUM")
 ir <- utils::read.csv(file.path(paths$results, "05_dynamics", "05_03_inducer_response_genes.csv"))
 ir <- ir[(ir$set == "glucocorticoid_response" & ir$gene %in% GC) | (ir$set == "tgfb_response" & ir$gene %in% TG) |
-            (ir$set == "fibrous_matrix" & ir$gene %in% MX), ]
-ir$gene <- factor(ir$gene, levels = c(GC, TG, MX))
+            (ir$set == "fibrous_matrix" & ir$gene %in% MX), c("set", "gene", "donor", "medium", "log2fc")]
+# first column of each block: median over the whole set (all genes, not only the examples shown)
+MED <- "Set median"
+sm <- utils::read.csv(file.path(paths$results, "05_dynamics", "05_03_inducer_response_set_median.csv"))
+sm <- sm[sm$set %in% c("glucocorticoid_response", "tgfb_response", "fibrous_matrix"), ]
+sm$gene <- MED
+ir <- rbind(sm[, c("set", "gene", "donor", "medium", "log2fc")], ir)
+ir$gene <- factor(ir$gene, levels = c(MED, GC, TG, MX))
 BLK <- c(glucocorticoid_response = "Glucocorticoid", tgfb_response = "TGF-β", fibrous_matrix = "Matrix")
 ir$block <- factor(BLK[ir$set], levels = BLK)
 ir$yl <- factor(MEDS[ir$medium], levels = MEDS[c("chondro", "osteo")]); ir$yb <- factor(ir$donor, levels = DON)
 ir$lab <- formatC(ir$log2fc, format = "f", digits = 1); ir$dark <- abs(ir$log2fc) >= 2.4
 pC <- tile_matrix(ir, "gene", "yl", "log2fc", label = "lab", dark = "dark", xblock = "block", yblock = "yb",
-                  yblock_labels = "none", italic_x = TRUE, x_vertical = TRUE) +
+                  yblock_labels = "none", x_vertical = TRUE) +
   scale_fill_div("log2 change vs.
 expansion", 4)
+sx <- pC$scales$get_scales("x")
+xl <- sx$labels
+pC <- suppressMessages(pC + scale_x_continuous(breaks = sx$breaks, expand = c(0, 0),
+  labels = parse(text = ifelse(xl == MED, "bold('Set median')", paste0("italic(", xl, ")")))))
 ydC <- stats::aggregate(.y ~ yb, data = pC$data, FUN = mean)
 pC <- fix_tiles(pC + annotate("text", x = pC$coordinates$limits$x[1] - 1.4, y = ydC$.y, label = as.character(ydC$yb),
                               hjust = 1, fontface = "bold", colour = PAL_DONOR[as.character(ydC$yb)],
@@ -130,16 +141,17 @@ pD <- ggplot(rs, aes(Freq, row, fill = grp)) +
   geom_text(aes(label = sprintf("%s  (%d%%)", fmt_n(Freq), round(100 * consistent_4_of_4))),
             hjust = 0, nudge_x = 15, size = gs(T_S), family = FONT) +
   scale_fill_manual(values = fillD, guide = "none") + scale_alpha_manual(values = c(`TRUE` = 1, `FALSE` = 0.55), guide = "none") +
-  scale_x_continuous("Genes (in brackets: same direction in all four donors)", limits = c(0, 1000), breaks = c(0, 400, 800), expand = c(0, 0)) +
+  scale_x_continuous("Genes (in brackets: same
+direction in all four donors)", limits = c(0, 1150), breaks = c(0, 400, 800), expand = c(0, 0)) +
   labs(y = NULL) + theme_grid() +
   theme(plot.caption = element_text(size = T_S, hjust = 0.5, family = FONT, margin = margin(t = 2))) + theme(axis.line.y = element_blank(), axis.ticks.y = element_blank())
-pD <- fix_panel(pD, 50, 11 * TILE)
+pD <- fix_panel(pD, 38, 11 * TILE)
 
 # ---- sheet (mm) -----------------------------------------------------------------------------------
 wA <- 76
 r1 <- row_mm(list(card2(pA, "Each donor's fingerprint persists across media", "A"),
                   card2(pB, "States change, each donor's mix stays distinct", "B")), c(wA, rest(wA)))
-wC <- 84
+wC <- 94
 r2 <- row_mm(list(card2(pC, "Every donor responds to both media", "C"),
                   card2(pD, "Most responses are shared by all four donors", "D")), c(wC, rest(wC)))
 H <- c(HDR, 90, HDR, 70)

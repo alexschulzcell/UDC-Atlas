@@ -11,6 +11,7 @@
 #           config/gene_sets/inducer_response.yaml
 # Outputs : <results>/05_dynamics/05_03_inducer_response_genes.csv
 #           <results>/05_dynamics/05_03_inducer_response_summary.csv
+#           <results>/05_dynamics/05_03_inducer_response_set_median.csv
 # Feeds   : Fig 3c; Additional file 3, sheets B, C
 # Runtime : < 1 min
 # =============================================================================
@@ -41,5 +42,11 @@ sm <- aggregate(log2fc ~ set + medium, up4, function(v) c(n_up_all4 = sum(v), n 
 sm <- data.frame(sm[, 1:2], sm$log2fc)
 utils::write.csv(sm, file.path(res_dir, "05_03_inducer_response_summary.csv"), row.names = FALSE)
 print(sm)
+
+# median log2 change of each whole set per donor and medium (Fig 3c "Set median" column)
+md <- aggregate(log2fc ~ set + donor + medium, res, function(v) stats::median(v))
+md$n_genes <- aggregate(log2fc ~ set + donor + medium, res, length)$log2fc
+utils::write.csv(md, file.path(res_dir, "05_03_inducer_response_set_median.csv"), row.names = FALSE)
+print(md)
 
 sessionInfo_to_log()
