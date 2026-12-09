@@ -10,7 +10,7 @@
 #           <results>/02_atlas/02_07_cell_fates.csv.gz
 #           config/state_names.yaml
 # Outputs : <results>/02_atlas/02_08_fate_marker_expression.csv  (fate x gene [x condition])
-# Feeds   : Fig 1 (fate markers)
+# Feeds   : cell-state naming
 # Params  : -
 # Runtime : ~3 min
 # =============================================================================

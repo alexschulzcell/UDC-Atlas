@@ -30,7 +30,7 @@
 #           <results>/06_donor_variation/06_01_persistent_gene_deviation.csv
 #           <results>/06_donor_variation/06_01_fate_composition.csv
 #           <results>/06_donor_variation/06_01_module_deviation.csv
-# Feeds   : Fig 6
+# Feeds   : Fig 2, Fig 3a, b; Fig S2a; Additional file 3, sheet A
 # Params  : params$donor_variation
 # Runtime : ~1 min
 # =============================================================================

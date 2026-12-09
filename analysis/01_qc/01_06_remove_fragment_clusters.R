@@ -12,7 +12,7 @@
 # Outputs : <objects>/01_qc/01_06_{atlas,col2a1}_clean.rds
 #           <results>/01_qc/01_06_fragment_clusters.csv   (all clusters, rule values)
 #           <results>/01_qc/01_06_cell_fragment_flag.csv.gz
-# Feeds   : Fig S1 (cells removed), stage 02
+# Feeds   : stage 02 (cells removed: Fig S1b legend)
 # Params  : params$qc$fragments
 # Runtime : ~6 min
 # =============================================================================

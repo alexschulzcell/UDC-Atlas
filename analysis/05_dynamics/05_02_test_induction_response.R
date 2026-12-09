@@ -17,7 +17,7 @@
 #           <results>/05_dynamics/05_02_response_summary.csv
 #           <results>/05_dynamics/05_02_gsea_hallmark.csv
 #           <results>/05_dynamics/05_02_pseudobulk_logcpm.csv.gz
-# Feeds   : Fig 5
+# Feeds   : Fig 3c, d; input of 05_03 and stage 06
 # Params  : params$dynamics
 # Runtime : ~5 min
 # =============================================================================

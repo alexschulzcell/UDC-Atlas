@@ -11,7 +11,7 @@
 #           <data_raw>/metadata/samples.csv
 # Outputs : <results>/01_qc/01_04_cell_intronic_fraction.csv.gz
 #           <results>/01_qc/01_04_intronic_fraction_per_sample.csv
-# Feeds   : Fig S1 (intronic fraction), 01_05 filter
+# Feeds   : 01_05 filter
 # Runtime : ~5 min
 # =============================================================================
 

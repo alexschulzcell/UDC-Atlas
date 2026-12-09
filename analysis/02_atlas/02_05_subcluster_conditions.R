@@ -11,7 +11,7 @@
 # Outputs : <objects>/02_atlas/02_05_<condition>_states.rds
 #           <results>/02_atlas/02_05_cell_clusters_sweep.csv.gz (all resolutions, condition UMAP)
 #           <results>/02_atlas/02_05_stability_sweep.csv       (per condition x resolution x cluster)
-# Feeds   : Fig 1 (states), Fig 2-4, Fig S (stability)
+# Feeds   : Fig 3b, Fig 4 (cell states)
 # Params  : params$states, params$normalisation, params$integration
 # Runtime : ~30 min
 # =============================================================================

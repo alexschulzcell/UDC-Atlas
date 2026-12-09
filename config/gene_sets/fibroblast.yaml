@@ -1,0 +1,23 @@
+# Gene sets: fibroblast
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             fibroblast
+description:      Fibroblast origin identity + myofibroblast activation for the undiff arm
+reference_tissue: fibroblast
+pairs_with:       [panglaodb_fibroblasts]
+
+signatures:
+
+  fibroblast:
+    role:        identity
+    description: "IDENTITY — resting fibroblast (fibrillar-collagen ECM, PDGFRA+)."
+    source:      "Fibroblast markers PDGFRA, COL1A1/1A2/3A1, LUM, DCN, THY1 — PanglaoDB Fibroblasts (Franzén 2019, PMID 30951143); CellMarker 2.0 (Hu 2023, PMID 36300619). Canonical consensus."
+    genes: [PDGFRA, COL1A1, COL1A2, COL3A1, LUM, DCN, VIM, THY1, FBLN1, MMP2,
+            PDGFRB, GSN]
+
+  myofibroblast:
+    role:        drift
+    description: "DRIFT — activated myofibroblast (contractile α-SMA+, fibrotic ECM)."
+    source:      "Myofibroblast markers ACTA2, TAGLN, MYH11, POSTN, CCN2, FAP — CellMarker 2.0 (Hu 2023, PMID 36300619); fibrosis literature. Canonical consensus."
+    genes: [ACTA2, TAGLN, MYH11, POSTN, TNC, FN1, CCN2, FAP, COL1A1]

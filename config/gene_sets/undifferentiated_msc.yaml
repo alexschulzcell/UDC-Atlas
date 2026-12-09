@@ -1,0 +1,37 @@
+# Gene sets: undifferentiated_msc
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             undifferentiated_msc
+description:      Undifferentiated USC/MSC identity + culture drift (undiff arm core)
+reference_tissue: mesenchymal_stromal
+pairs_with:       [tabula_sapiens_bone_marrow_stroma]
+
+signatures:
+
+  undifferentiated_msc:
+    role:        intended
+    description: "INTENDED/IDENTITY — undifferentiated mesenchymal/stromal stem state (ISCT-defined USC identity)."
+    source:      "ISCT minimal MSC criteria — Dominici et al. 2006, Cytotherapy 8:315-317, PMID 16923606 (CD73/NT5E, CD90/THY1, CD105/ENG, CD44); CD146/MCAM, LEPR, PRRX1 stromal-stem markers. Canonical consensus."
+    direction:        none
+    direction_source: "No directional claim made. A literature search (2026-07-17) found NO source establishing that the ISCT/stromal core is transcriptionally down-regulated along differentiation: Dominici 2006 DEFINES the MSC state without tracking its loss, and the staging time courses used in this repo (Sekiya 2002, PMID 11917104; Twine 2014, PMID 24984278) report the rise of the target program without reporting MSC-marker decline. Available evidence points the OTHER way at protein level — CD73/CD90/CD105 reported RETAINED (Sanz-Serrano et al. 2023, Int Endod J 56:502-513, DOI 10.1111/iej.13887). Because the protocol INTENT (cells leave the undifferentiated state) is not backed by a transcriptional-readout source and the evidence is contrary, no direction is declared — the score is shown along pseudotime without a claim about which way it should go."
+    genes: [NT5E, THY1, ENG, PDGFRA, PDGFRB, MCAM, CD44, PRRX1, LEPR, NES,
+            VCAM1, ITGB1]
+
+  senescent:
+    role:        drift
+    description: "DRIFT — replicative / stress-induced senescence + SASP (passaging, expansion)."
+    source:      "SenMayo senescence/SASP gene set — Saul et al. 2022, Nat Commun 13:4827, PMID 35974106, DOI 10.1038/s41467-022-32552-1; core CDKN1A/CDKN2A canonical. Defined published set (widely adopted)."
+    direction:        none
+    direction_source: null
+    genes: [CDKN1A, CDKN2A, GLB1, SERPINE1, TP53, IL6, CXCL8, IGFBP3, IGFBP7,
+            MMP3, GDF15, TNFRSF10C]
+
+  fibrotic_myofibroblast:
+    role:        drift
+    description: "DRIFT — fibrotic / myofibroblastic activation (2D culture, serum, passaging, TGF-β)."
+    source:      "Myofibroblast markers ACTA2/TAGLN/POSTN/CCN2 — CellMarker 2.0 (Hu 2023, NAR, PMID 36300619); TGF-β fibroblast-activation literature. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [ACTA2, TAGLN, COL1A1, COL1A2, COL3A1, FN1, POSTN, TNC, CCN2, FAP,
+            LOX, THY1]

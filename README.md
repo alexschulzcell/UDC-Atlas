@@ -1,88 +1,74 @@
 # UDC-Atlas
 
-**A single-cell atlas of urine-derived cells under skeletal induction**
+Code for the paper
 
-Analysis code for *"A single-cell atlas of urine-derived cells reveals donor-specific stromal responses to skeletal induction"* (Schulz, Brockmann, Schubert, Ekici, Uebe and Thiel; manuscript submitted).
+> **Donor identity rivals culture medium in urine-derived cells: a single-cell reference**
+> Alexander Zentgraf, Emily M. Brockmann, Michael Schubert, Arif B. Ekici, Steffen Uebe and Christian T. Thiel
+> *Manuscript submitted.*
 
-Urine-derived cells (UDCs), often termed urine-derived stem cells (USCs), are a non-invasive source of patient cells for skeletal disease models. This repository contains every step from Cell Ranger output to the published figures:
+The repository goes from the Cell Ranger output to every figure and supplementary table of the paper. Data are not stored here (see [Data](#data)).
 
-- a **single-cell atlas** of UDCs from four healthy donors, undifferentiated and after 14 days of chondrogenic or osteogenic induction (39,484 cells), with genetically confirmed sample identity;
-- a **fate catalogue** of reproducible cell states per condition, named by the genes they express;
-- a **label check** that tests every transferred reference label against the genes that define it in its own reference (`R/label_check.R`);
-- the **application to patient cells**: projection of *COL2A1*-variant UDCs onto the atlas with a calibration on held-out healthy donors.
+## What the paper shows
 
-## Main findings
+Urine-derived cells (UDCs) are a non-invasive source of patient cells for disease models. We profiled UDCs of four healthy donors (D1–D4) in expansion medium and after 14 days in widely used chondrogenic and osteogenic induction media (single-cell RNA-seq, 39,484 cells, sample identity confirmed by SNP genotypes).
 
-| | |
-|---|---|
-| Identity | Undifferentiated UDCs carry a renal HOX code and the programme of injured kidney epithelium (VCAM1+ tubular and parietal epithelial features; closest to injured tubular cells in AKI urine) and show few transcriptional progenitor features. |
-| Induction | After 14 days in monolayer, chondrogenic medium induces TGF-β-responsive fibrous-matrix and contractile states and osteogenic medium reduces this programme; neither starts a chondrocyte or osteoblast programme. |
-| Label check | Several confident skeletal reference labels (e.g. osteo-like bone-marrow stroma, interzone) do not hold up against their defining genes. |
-| Donors | The donor explains more expression variance than the medium, and each donor keeps its pattern across conditions. |
-| Patients | *COL2A1* patient cells fall within the healthy spectrum, at its matrix-rich end. |
+| | | Figure |
+|---|---|---|
+| Donor or medium? | Without any batch correction, the donor explains as much expression variance as the medium: 61 % of the most variable genes are led by the donor (56–69 % with any one donor left out). | Fig. 1, Fig. S2 |
+| Identity | Each donor contributes a kidney-like identity (renal HOX code, mapping to kidney rather than urothelium) with its own mix of cell states. | Fig. 2, Fig. S3a |
+| Persistence | A donor's deviation from the others is kept in every medium (r = 0.71), while all four donors respond to both induction media with shared glucocorticoid, TGF-β and matrix programmes. | Fig. 3, Fig. S3b |
+| Yardstick | Cells of two *COL2A1* patients, projected onto the atlas, are read against the range of all four healthy donors. Single healthy donors as controls give spurious calls or miss differences. | Fig. 4, Fig. S4 |
 
-## The label check in brief
-
-Label transfer always returns the best match within a reference, even when the matching cell type is missing from it. The label check asks whether the query cells actually carry the genes that define a label:
-
-```r
-source("R/label_check.R")                        # needs Matrix and presto
-cand <- label_marker_candidates(ref_logcounts, ref_labels)          # reference only
-mk   <- select_label_markers(cand, drop = housekeeping_genes)       # top 30 per label
-pct  <- detection_pct(query_logcounts[unique(mk$feature), ], query_units)
-rec  <- label_recovery(pct, mk)                  # units x labels; 0 = as in other cells, 1 = as in the label
-```
-
-Values near 0 reject a label; intermediate values are compatible with it but do not prove it. The thresholds used in the paper are in `config/params.yaml` (`lineage_fidelity: label_check`), and `analysis/04_lineage_fidelity/04_02_check_label_markers.R` shows the full application, including the exclusion of housekeeping-like and genotype genes.
-
-## Data
-
-| Cohort | Design | Chemistry | Accession |
-|---|---|---|---|
-| Atlas | 4 healthy donors (D1–D4) × undifferentiated / chondrogenic / osteogenic, one library per condition | 10x GEM-X Universal 3′ v4, on-chip multiplexing | ArrayExpress, *accession upon publication* |
-| COL2A1 | 2 patients (P1, P2) × chondrogenic ± IGF1 (150 ng/mL) | as above | ArrayExpress E-MTAB-17279 |
-
-Public reference atlases (kidney, urothelium, articular cartilage, bone-marrow stroma, embryonic limb, Human Primary Cell Atlas) are listed with their sources in [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md); they are not redistributed here.
+Donor differences are described as associations; condition and library coincide by design, so medium effects are condition-associated.
 
 ## Repository layout
 
 ```
-config/      params.yaml (every threshold and parameter) · labels.yaml (display names) ·
-             state_names.yaml (fates, colours) · paths.example.yaml
-R/           shared functions, including label_check.R
+config/      params.yaml (every threshold and parameter, seed 42) · gene_sets/ (curated signatures with sources)
+             labels.yaml · state_names.yaml (display names, colours) · paths.example.yaml
+R/           shared functions (I/O, analysis helpers, label check, figure theme)
 analysis/    numbered stages; each script reads only outputs of earlier stages
-  00_references/         build reference objects from public atlases
+  00_references/         reference objects from public atlases
   01_qc/                 loading, ambient RNA, doublets, cell filtering, sample identity (SNP genotypes)
-  02_atlas/              normalisation, integration across donors, states and fates, reference mapping
-  03_undiff_identity/    origin, kidney injury states and stem/progenitor-associated features of undifferentiated UDCs
-  04_lineage_fidelity/   chondrogenic and osteogenic states vs. in vivo references; label check
-  05_dynamics/           neighbourhoods between conditions, pseudobulk induction response
-  06_donor_variation/    variance partitioning and persistent donor patterns
-  07_col2a1_igf1/        projection of patient cells, off-atlas calibration, IGF1 criterion
-figures/     one script per figure; reads result tables, computes nothing
-tables/      one script per supplementary table (Excel); reads result tables, computes nothing
-docs/        data sources
+  02_atlas/              normalisation, embeddings (no correction across media), cell states, reference mapping
+  03_undiff_identity/    origin and kidney-injury features of cells in expansion medium
+  04_lineage_fidelity/   canonical lineage genes; label check of transferred reference labels
+  05_dynamics/           pseudobulk response to the induction media
+  06_donor_variation/    variance partition (donor vs medium), leave-one-donor-out, persistence, pseudobulk PCA
+  07_col2a1_igf1/        projection of patient cells, off-atlas calibration, comparison with healthy donors
+figures/     one script per figure (fig_1 … fig_4, fig_s1 … fig_s4); reads result tables, computes nothing
+tables/      Additional file 3 (supplementary tables); reads result tables, computes nothing
+docs/        data sources and citations
 ```
 
-Scripts are named `<stage>_<step>_<verb>_<object>.R`. Every script starts with a header listing its purpose, inputs, outputs, the figure panels it feeds, the parameters it uses and its approximate runtime.
+Scripts are named `<stage>_<step>_<verb>_<object>`. Each starts with a header listing its purpose, inputs, outputs, the figure panels it feeds, the parameters it uses and its approximate runtime.
+
+## Data
+
+| Cohort | Design | Accession |
+|---|---|---|
+| Atlas | D1–D4 × expansion / chondrogenic / osteogenic medium, one library per medium (10x GEM-X Universal 3′ v4, on-chip multiplexing) | ArrayExpress [E-MTAB-17751](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-17751) |
+| *COL2A1* patients | P1, P2 × chondrogenic medium ± IGF1, one library | ArrayExpress [E-MTAB-17280](https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-17280) |
+
+Public reference atlases and other resources are listed with their sources in [`docs/DATA_SOURCES.md`](docs/DATA_SOURCES.md); they are not redistributed here.
 
 ## Reproducing the analysis
 
-1. Download the raw data (Cell Ranger `multi` output per library) and the reference atlases (see `docs/DATA_SOURCES.md`).
+1. Download the Cell Ranger `multi` output of both studies and the reference atlases (`docs/DATA_SOURCES.md`).
 2. Copy `config/paths.example.yaml` to `config/paths.yaml` and point it at the data, the references and two output folders (results, objects).
-3. Restore the R environment (R 4.4.3, Seurat 5.5): `renv::restore()`. The genotype step (`01_08`) additionally needs cellsnp-lite 1.2.3 and vireo 0.5.9 (run in WSL/Linux).
-4. Run all stages in order: `Rscript run_all.R`, or single stages, e.g. `Rscript run_all.R 04_lineage_fidelity figures tables`.
+3. Restore the R environment (R 4.4.3, Seurat 5.5): `renv::restore()`. Python 3.12 with anndata, pandas, scipy, openpyxl and PyYAML runs the `.py` steps. The genotype step (`01_08`) also needs cellsnp-lite 1.2.3 and vireo 0.5.9 (Linux or WSL).
+4. Run everything in order with `Rscript run_all.R`, or single stages, e.g. `Rscript run_all.R 06_donor_variation figures tables`.
 
-All random steps use seed 42. A full run takes several hours on a 16 GB / 8-core machine; the longest steps are CytoTRACE 2 (~4 h) and the SNP pileup (~2 h).
+Figures are written to `<results>/figures/` (PDF, PNG and TIFF), Additional file 3 to `<results>/tables/`. A full run takes several hours on a 16 GB / 8-core machine; the longest steps are the SNP pileup and the off-atlas calibration.
 
 ## Citation
 
-If you use this code or the label check, please cite the accompanying article (citation will be added upon publication) and this repository (see `CITATION.cff`).
+Please cite the paper (reference will be added on publication) and this repository (`CITATION.cff`).
 
 ## License
 
-Code: MIT (see `LICENSE`).
+Code: MIT (`LICENSE`).
 
 ## Contact
 
-Christian T. Thiel (lead contact), Institute of Human Genetics, Universitätsklinikum Erlangen, Friedrich-Alexander-Universität Erlangen-Nürnberg — christian.thiel@uk-erlangen.de
+Christian T. Thiel (corresponding author), Institute of Human Genetics, Universitätsklinikum Erlangen, Friedrich-Alexander-Universität Erlangen-Nürnberg (christian.thiel@uk-erlangen.de).

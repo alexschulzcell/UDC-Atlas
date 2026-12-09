@@ -24,7 +24,7 @@
 #           <results>/02_atlas/02_06_state_modules.csv
 #           <results>/02_atlas/02_06_state_reference_labels.csv
 #           <results>/02_atlas/02_06_state_composition.csv   (donor x state shares)
-# Feeds   : Fig 1, Fig 2-4, state naming (config/state_names.yaml)
+# Feeds   : cell-state naming (config/state_names.yaml), Fig 3b, Fig 4
 # Params  : params$states, params$annotation
 # Runtime : ~5 min
 # =============================================================================

@@ -15,7 +15,7 @@
 #           <results>/01_qc/01_01_identity_genes_pseudobulk.csv
 #                     (XIST / chrY for sex; GSTM1 / GSTT2B, common deletion
 #                      polymorphisms, as a genetic fingerprint of donor identity)
-# Feeds   : Fig S1 (cells per sample, QC distributions, sex and donor identity)
+# Feeds   : input of 01_02-01_05
 # Runtime : ~3 min, ~6 GB RAM
 # =============================================================================
 

@@ -1,0 +1,29 @@
+# Gene sets: urothelium
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             urothelium
+description:      Urothelial origin identities (general / umbrella / basal) for the undiff arm
+reference_tissue: urothelium
+pairs_with:       [cellxgene_bladder_atlas]
+
+signatures:
+
+  urothelium_general:
+    role:        identity
+    description: "IDENTITY — pan-urothelial program (uroplakins + luminal TFs)."
+    source:      "Uroplakins UPK1A/1B/2/3A/3B + GATA3/FOXA1/PPARG canonical urothelial markers — canonical consensus, reviewed in Wiessner GB et al. 2022, Development 149:dev198184, PMID 35521701. NOTE: a REVIEW — its abstract does not enumerate these genes, so this is canonical consensus reviewed in that source, not a primary gene-level attribution."
+    genes: [UPK1A, UPK1B, UPK2, UPK3A, UPK3B, KRT7, KRT8, KRT18, GATA3, FOXA1,
+            PPARG]
+
+  umbrella_cell:
+    role:        identity
+    description: "IDENTITY — umbrella / superficial (terminally differentiated, KRT20+ apical barrier)."
+    source:      "KRT20 marks mature superficial cells (with high uroplakins), reviewed in Wiessner GB et al. 2022, Development 149:dev198184, PMID 35521701 (a REVIEW; gene-level attribution is canonical consensus, not enumerated there); luminal markers GATA3/FOXA1/XBP1/CD24. Canonical consensus."
+    genes: [UPK2, UPK3A, KRT20, GATA3, FOXA1, XBP1, CD24]
+
+  basal_cell:
+    role:        identity
+    description: "IDENTITY — basal urothelial cells (KRT5-high, TP63+ stem/progenitor)."
+    source:      "KRT5-high TP63+ basal cells with stemness signature (scRNA-seq), reviewed in Wiessner GB et al. 2022, Development 149:dev198184, PMID 35521701 (a REVIEW; gene-level attribution is canonical consensus, not enumerated there); basal keratins canonical. Canonical consensus."
+    genes: [KRT5, KRT14, TP63, KRT17]

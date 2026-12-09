@@ -17,7 +17,7 @@
 #           <results>/02_atlas/02_03_mapping_<ref>_cells.csv.gz   (label, scores, ref UMAP)
 #           <results>/02_atlas/02_03_label_composition.csv        (per sample x ref x label)
 #           <results>/02_atlas/02_03_cluster_label_summary.csv    (majority labels per cluster)
-# Feeds   : Fig 1 (states), Fig 2-4 (origin, fidelity)
+# Feeds   : Fig 2 (kidney and urothelium mapping, via 03_01), stages 03-04
 # Params  : params$annotation
 # Usage   : Rscript 02_03_annotate_references.R [--mapping-only] [ref ...]
 #           Without references all are run; with references only the named

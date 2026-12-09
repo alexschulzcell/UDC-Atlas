@@ -20,7 +20,7 @@
 #           <results>/01_qc/01_07_identity_best_match.csv        (atlas: best match per library)
 #           <results>/01_qc/01_07_identity_d2_d4_genes.csv
 #           <results>/01_qc/01_07_identity_patient_pairings.csv
-# Feeds   : Fig S1 (donor identity)
+# Feeds   : donor identity (Additional file 1), stage 02
 # Params  : params$qc$identity
 # Runtime : ~3 min
 # =============================================================================

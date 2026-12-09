@@ -8,11 +8,11 @@
 #           Signature names are prefixed with their set ("cartilage__osteogenic"
 #           and "bone__osteogenic" are different gene lists).
 # Inputs  : <objects>/02_atlas/02_02_atlas_clustered.rds
-#           <references>/gene_sets/*.yaml
+#           config/gene_sets/*.yaml
 # Outputs : <results>/02_atlas/02_04_module_scores_cells.csv.gz
 #           <results>/02_atlas/02_04_module_scores_by_unit.csv   (donor x condition x cluster means)
 #           <results>/02_atlas/02_04_signature_catalog.csv       (set, role, genes, coverage, source)
-# Feeds   : Fig 2-4 (module panels), Fig 5-6
+# Feeds   : Fig 2 (module scores, via 03_01)
 # Params  : params$modules
 # Runtime : ~10 min
 # =============================================================================
@@ -32,7 +32,7 @@ genes_in_data <- rownames(atlas)
 
 # --- 1. Signature catalogue ----------------------------------------------------
 
-set_files <- list.files(file.path(paths$references, "gene_sets"), pattern = "\\.yaml$",
+set_files <- list.files(here::here("config", "gene_sets"), pattern = "\\.yaml$",
                         full.names = TRUE)
 catalog <- do.call(rbind, lapply(set_files, function(f) {
   set <- tools::file_path_sans_ext(basename(f))

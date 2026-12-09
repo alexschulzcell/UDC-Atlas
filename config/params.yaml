@@ -271,28 +271,6 @@ kidney_injury:
   hox_renal: [HOXA10, HOXA11, HOXC10, HOXC11, HOXD10, HOXD11]   # metanephric/renal HOX code
   hox_distal: [HOXA13, HOXB13, HOXD13]                            # posterior (urogenital sinus-derived) HOX code
 
-progenitor_features:
-  # Stage 03, script 03_02. Stem/progenitor-associated features at the
-  # transcript level, descriptive only: RNA of a surface marker is not the
-  # protein, and none of this is a functional stemness test.
-  depth_control_min_rel_genes: 0.8   # relative to the condition median
-  # Seurat's Phase calls S/G2M for any score > 0 (57-63 % of cells here, mostly
-  # noise around 0); a cell counts as cycling only with max(S, G2M score) above
-  # this value (> 3 SD of the noise mode; 2026-09-24 exploration)
-  cycling_min_score: 0.1
-  proliferation_markers: [MKI67, TOP2A]   # orthogonal check of the cycling fraction
-  isct_positive: [NT5E, THY1, ENG, CD44]                        # CD73, CD90, CD105, CD44
-  isct_negative: [PTPRC, CD34, CD14, ITGAM, CD19, CD79A, HLA-DRA]  # CD45, CD34, CD14/CD11b, CD19/CD79a, HLA-DR
-  renal_progenitor_pair: [CD24, PROM1]   # CD24+ CD133+ parietal epithelial progenitors (Sagrinati et al. 2006)
-  pluripotency: [POU5F1, NANOG, LIN28A, SOX2]
-  cytotrace2:
-    species: human
-    run_unit: sample                 # one run per sample, so kNN smoothing never mixes donors or libraries
-    potency_levels: [Differentiated, Unipotent, Oligopotent, Multipotent, Pluripotent, Totipotent]   # six equal score bins (package definition)
-    batch_size: 10000
-    smooth_batch_size: 1000
-    seed: 42
-
 lineage_fidelity:
   depth_control_min_rel_genes: 0.8     # relative to the condition median
   references: [limb_zhang2023, bone_marrow_msc, cartilage_ji2019]
@@ -343,15 +321,6 @@ lineage_fidelity:
         bone_marrow_msc: [Osteo-MSC, Osteoblast, OsteoFibro-MSC]
 
 dynamics:
-  # trajectory applicability: do conditions share kNN neighbourhoods?
-  knn_k: 30
-  bridge_min_foreign: 0.1    # a "bridge" cell has >= 10 % neighbours from another condition
-  # verdict on the share of bridge cells between two conditions (per donor)
-  verdict_shared: 0.05       # >= 5 %: shared neighbourhoods, a trajectory can be fitted
-  verdict_weak: 0.01         # 1-5 %: weak; < 1 %: separate islands
-  limb_axis: [MesCond, ChondroProg, RestingChon, ProlifChon, PrehyperChon]
-  limb_side: [ArtiChon, InterZone, Perichon]
-  limb_osteo: [OCP, OsteoB]
   # induction response: pseudobulk per donor x condition, edgeR QL,
   # design ~ donor + condition (paired, n = 4). Condition = library: the
   # response includes any library effect (reported as a limitation).
@@ -360,20 +329,6 @@ dynamics:
   gsea_collection: H        # MSigDB hallmarks via msigdbr
   gsea_min_size: 15
   gsea_max_size: 500
-  # fate correspondence: pseudobulk per donor x fate, Spearman on HVGs
-  correspondence_min_cells: 30
-  # induction progress: per donor, the position of every induced cell on
-  # the axis from the donor's undifferentiated centroid (0) to its induced
-  # centroid (1) in the uncorrected PCA. Gene trends along progress are
-  # computed within the induced library only (no library confound) and
-  # compared with the paired pseudobulk response (05_02).
-  progress:
-    conditions: [chondro, osteo]
-    dims: 30
-    undiff_like_below: 0.5   # cells with progress < 0.5 are reported as undiff-like
-    intermediate_band: [0.25, 0.75]   # a continuum would populate this band
-    gene_min_abs_rho: 0.2
-    gene_min_donors: 3       # trend in the same direction in >= 3 of 4 donors
 
 donor_variation:
   # Stage 06, strictly descriptive: donor differences are reported as
@@ -391,7 +346,7 @@ donor_variation:
   min_cells_fate_unit: 20      # donor x condition x fate cells for composition
 
 modules:
-  # curated signature YAMLs in <references>/gene_sets (not _legacy_arms)
+  # curated signature YAMLs in config/gene_sets
   method: AddModuleScore
   n_ctrl: 50
   n_bins: 24
@@ -407,15 +362,20 @@ col2a1_igf1:
   reference_condition: chondro
   depth_control_min_rel_genes: 0.8   # relative to the cell's own library median
   mapping_score_ok: 0.5
-  reference_reduction: harmony      # the space of the Fig 3 chondro UMAP (harmony keeps the PCA loadings)
+  reference_reduction: harmony      # the space of the chondrogenic atlas UMAP (harmony keeps the PCA loadings)
   sensitivity_reduction: pca        # label transfer repeated in the uncorrected PCA
   min_cells_fate_unit: 20            # sample x fate cells for a within-fate pseudobulk
   composition_pseudocount: 0.5       # cells added per fate before log proportions
   range_min_margin: 0.02             # patient fraction counts as above/below the healthy range only beyond this margin (2 percentage points)
-  short_report_states: annotations/col2a1_short_report_cell_states/cell_states.csv   # <references>/..., Fig S6
-  expression_min_cpm: 10             # genes in the expression vectors: CPM >= this in every unit;
-                                     # genotype genes (chrY, XIST/TSIX, HLA) excluded. Set with the
-                                     # gate, before any stage-07 expression result
+  single_donor_comparison:
+    # Fig. 4b, c: patient vs healthy, from transferred compositions.
+    # Against the four-donor range: beyond it by >= min_pp percentage points.
+    # Against one healthy donor: >= min_pp points AND >= min_fold-fold
+    # (fractions + pseudocount). States below min_frac_any in every unit are dropped.
+    min_pp: 5
+    min_fold: 2
+    pseudocount: 0.005               # on fractions (= 0.5 percentage points)
+    min_frac_any: 0.02
   off_atlas:
     # A patient cell is "off-atlas" when its mapping score onto the chondro
     # catalogue lies below the calibrated threshold, both at full depth and
@@ -426,25 +386,6 @@ col2a1_igf1:
     calibration_quantile: 0.05
     downsample_to: reference_median_umi
     full_atlas_object: 02_02_atlas_clustered.rds   # all 3 conditions, for "which condition"
-  # Rescue gate, fixed on 2026-09-24 BEFORE any stage-07 result was computed.
-  # The rescue vector enters the main figure only if every criterion holds,
-  # globally, for both the composition and the expression vector:
-  #   1. -cos(delta_disease, delta_igf1) > min_neg_cos in both patients
-  #   2. -cos exceeds the largest |cos| between delta_igf1 and the four
-  #      leave-one-out healthy-donor deviations (D_i - mean of the other three)
-  #   3. the sign agrees between the depth-controlled and the all-cell analysis
-  # Otherwise: supplement plus one sentence.
-  rescue_gate:
-    min_neg_cos: 0
-    require_both_patients: true
-    donor_null: leave_one_out
-    require_depth_sign_agreement: true
-  # Bias control (added after the gate result, descriptive only; does not change
-  # the gate): delta_disease and delta_igf1 share the untreated sample, whose noise
-  # enters both with opposite sign and makes -cos positive without any effect.
-  # Split-half: untreated cells are split at random; one half gives delta_disease,
-  # the other the baseline of delta_igf1.
-  split_half_n: 20
 
 reference_builds:
   # Stage 00, public downloads under <reference_downloads> (docs/DATA_SOURCES.md).

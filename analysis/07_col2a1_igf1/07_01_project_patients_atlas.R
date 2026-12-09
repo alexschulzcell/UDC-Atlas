@@ -21,7 +21,7 @@
 #           <results>/07_col2a1_igf1/07_01_reference_umap.csv.gz
 #           <results>/07_col2a1_igf1/07_01_mapping_summary.csv   (per sample)
 #           <results>/07_col2a1_igf1/07_01_umap_model_check.csv
-# Feeds   : Fig 7b; input of 07_02-07_04
+# Feeds   : Fig 4a, Fig S4a; input of 07_02, 07_04
 # Params  : params$col2a1_igf1, params$annotation$mapping, params$umap
 # Runtime : ~10 min, ~6 GB RAM
 # =============================================================================

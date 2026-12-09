@@ -11,7 +11,7 @@
 # Outputs : <results>/02_atlas/02_07_cell_fates.csv.gz
 #           <results>/02_atlas/02_07_fate_composition.csv   (donor x condition x fate)
 #           <results>/02_atlas/02_07_fate_table.csv         (fate id, label, class, markers)
-# Feeds   : Fig 1 (fates), Fig 6 (donor x fate)
+# Feeds   : Fig 2, Fig 3b (donor x state, via 06_01), Fig 4
 # Runtime : < 1 min
 # =============================================================================
 

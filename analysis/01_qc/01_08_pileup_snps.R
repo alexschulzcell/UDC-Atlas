@@ -32,7 +32,7 @@
 #                                                          cellSNP.tag.{AD,DP,OTH}.mtx)
 #           <objects>/01_qc/01_08_library_snps/<library>/  (merged vireo input, same format)
 #           <objects>/01_qc/01_08_vireo/<library>/         (donor_ids.tsv, GT_donors.vireo.vcf.gz, …)
-# Feeds   : Fig S2 (via 01_09)
+# Feeds   : Fig S1a (via 01_09)
 # Params  : params$qc$genotype
 # Tools   : WSL Ubuntu, micromamba env "genotype" (cellsnp-lite 1.2.3,
 #           vireoSNP 0.5.9, samtools 1.24), see WSL_ENV below

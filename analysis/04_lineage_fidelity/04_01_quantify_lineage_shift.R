@@ -22,7 +22,7 @@
 #           <results>/04_lineage_fidelity/04_01_fidelity_scorecard.csv
 #           <results>/04_lineage_fidelity/04_01_cells.csv.gz   (cell -> condition UMAP,
 #                                                              ref UMAPs, depth flag)
-# Feeds   : Fig 3, Fig 4
+# Feeds   : Fig S3b
 # Params  : params$lineage_fidelity
 # Runtime : ~5 min
 # =============================================================================

@@ -11,7 +11,7 @@
 #           <results>/01_qc/01_02_ambient_per_library.csv  (rho, cells, clusters)
 #           <results>/01_qc/01_02_soup_top_genes.csv        (top 25 soup genes per library)
 #           <results>/01_qc/01_02_cell_ambient_fraction.csv.gz
-# Feeds   : Fig S1 (ambient contamination per library, top soup genes)
+# Feeds   : input of 01_03 (ambient estimates: Additional file 1)
 # Params  : params$qc$ambient
 # Runtime : ~10 min, ~8 GB RAM
 # =============================================================================

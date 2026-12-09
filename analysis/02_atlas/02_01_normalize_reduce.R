@@ -11,7 +11,7 @@
 #           <results>/02_atlas/02_01_mixing_per_cell.csv.gz (kNN mixing scores)
 #           <results>/02_atlas/02_01_mixing_summary.csv
 #           <results>/02_atlas/02_01_hvg.csv
-# Feeds   : Fig 1 (atlas UMAP), Fig S2 (integration diagnostics)
+# Feeds   : stages 02-07
 # Params  : params$normalisation, params$umap, params$integration
 # Runtime : ~10 min, ~8 GB RAM
 # =============================================================================

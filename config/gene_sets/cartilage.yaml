@@ -1,0 +1,77 @@
+# Gene sets: cartilage
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             cartilage
+description:      Cartilage / chondrogenic program + counter-fates (USC chondro arm)
+reference_tissue: cartilage
+pairs_with:       [ji2019_cartilage_GSE104782]
+
+signatures:
+
+  condensation:
+    role:        intended
+    description: "INTENDED (earliest stage) — precartilage mesenchymal condensation: the cell-cell adhesion step that PRECEDES SOX9/COL2A1 matrix production."
+    source:      "DeLise AM, Fischer L & Tuan RS 2000, Osteoarthritis Cartilage 8:309-334, PMID 10966838, DOI 10.1053/joca.1999.0306 — review of precartilage condensation, identifying N-cadherin (CDH2) and NCAM as the cell-cell adhesion molecules mediating it and fibronectin/proteoglycans/tenascin as the cell-matrix component. SPECIES CAVEAT: a limb-development review drawing on mixed vertebrate models, not a human in-vitro measurement. The human anchor is Sekiya et al. 2002, Proc Natl Acad Sci USA 99:4397-4402, PMID 11917104, DOI 10.1073/pnas.052716199, which measured SOX4 rising at day 1 of HUMAN MSC pellet chondrogenesis and falling thereafter, and COL16A1 rising up to ~day 14. Canonical consensus for the adhesion core; single-study (human) for SOX4/COL16A1."
+    direction:        none
+    direction_source: "No directional claim made. Sekiya 2002 (PMID 11917104) establishes that SOX4 is an EARLY gene (up at day 1, down thereafter), but the vocabulary here has no `early` value, and `falling` would be wrong for the signature AS A WHOLE: the kinetics of CDH2/NCAM1/VCAN/TNC across human MSC chondrogenesis are not reported in any source found (search 2026-07-20). More fundamentally, a run rooted in a separately harvested UNDIFFERENTIATED culture starts BEFORE condensation, so even a genuinely early programme has no monotone expectation along that pseudotime. Per the repo rule (a citation or `none`), nothing is declared."
+    genes: [CDH2, NCAM1, VCAN, TNC, FN1, HAS2, COL16A1, SOX4]
+
+  chondrogenic:
+    role:        intended
+    description: "INTENDED — hyaline articular chondrocyte / chondrogenic differentiation (SOX-trio + cartilage ECM)."
+    source:      "SOX-trio & cartilage collagens canonical (Lefebvre; PanglaoDB Chondrocytes); homeostatic chondrocytes in Ji et al. 2019, Ann Rheum Dis 78:100-110, PMID 30026257. Canonical consensus."
+    direction:        rising
+    direction_source: "Sekiya et al. 2002, Proc Natl Acad Sci USA 99:4397-4402, PMID 11917104, DOI 10.1073/pnas.052716199 — human bone-marrow MSC pellet chondrogenesis sampled over 21 days: continuous increases in SOX5/SOX6/SOX9 and the cartilage matrix collagens (COL2, COL9, COL11) and proteoglycans. A measured human MSC time course, i.e. the direction is published, not assumed. CULTURE-FORMAT CAVEAT (added 2026-07-20, stated because it cuts against a clean reading): Sekiya measured MICROMASS PELLETS. Chondrogenesis classically requires three-dimensional condensation, so this direction is best supported for 3D designs; for a MONOLAYER induction the same rise is an extrapolation, not a measured expectation. The direction is kept because the pipeline must stay valid for any dataset, but a flat chondrogenic score in a 2D run is NOT by itself evidence of a failed induction — read it together with the `condensation` signature above and with `inducer_response`."
+    genes: [SOX9, SOX5, SOX6, COL2A1, ACAN, COL9A1, COL9A2, COL9A3, COL11A1,
+            COL11A2, COMP, HAPLN1, MATN3, CRTAC1, CILP, FRZB]
+
+  superficial_zone:
+    role:        identity
+    direction:        none
+    direction_source: null
+    description: "IDENTITY — articular surface / superficial-zone chondrocytes (lubricating, PRG4+)."
+    source:      "Superficial-zone / lubricin markers PRG4, CRTAC1, CILP (Ji et al. 2019, PMID 30026257; articular-surface literature). Canonical consensus."
+    genes: [PRG4, CRTAC1, CILP, CLU, GDF5, TNC, CYTL1, ABI3BP]
+
+  hypertrophic_chondrocyte:
+    role:        drift
+    description: "DRIFT — hypertrophic chondrocytes / endochondral maturation, the classic failure mode of chondrogenic pellets."
+    source:      "HTC cluster (COL10A1, IBSP) in Ji et al. 2019, PMID 30026257; endochondral ossification markers canonical. Canonical consensus."
+    direction:        late
+    direction_source: "Mueller & Tuan 2008, Arthritis Rheum 58:1377-1388, PMID 18438858, DOI 10.1002/art.23370 — hypertrophy in human MSC chondrogenesis follows a predifferentiation phase and requires a defined late switch (TGF-β withdrawal + reduced dexamethasone + T3), i.e. it is a LATE/terminal step, not an early one. CAVEAT, stated because it cuts against a clean reading: in Sekiya et al. 2002 (PMID 11917104) COL10 rises CONTINUOUSLY alongside COL2 rather than only late, so 'late' describes the induced hypertrophic switch, not a guarantee that COL10A1 is absent early."
+    genes: [COL10A1, IHH, MMP13, ALPL, IBSP, SPP1, RUNX2, SP7, PANX3, MEF2C,
+            VEGFA, COL1A1]
+
+  fibrocartilage:
+    role:        drift
+    description: "DRIFT — fibrocartilage / fibroblastic dedifferentiation (fibrous ECM instead of hyaline)."
+    source:      "FC cluster (COL1A1, COL1A2, S100A4, PRG4, TMSB4X) in Ji et al. 2019, PMID 30026257. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [COL1A1, COL1A2, COL3A1, COL5A1, FN1, TNC, POSTN, S100A4, PRG4,
+            TMSB4X, LUM, DCN]
+
+  osteogenic:
+    role:        drift
+    description: "DRIFT — osteogenic transdifferentiation of chondrocytes/progenitors (osteoblast program)."
+    source:      "Osteoblast master regulators & matrix (RUNX2/SP7/BGLAP) — Komori T 2024, Int J Mol Sci 25:10102, PMID 39337587 (SPECIES CAVEAT: a review of MOUSE skeletal genetics — MeSH Animals+Humans, mouse nomenclature throughout; symbols given here as human orthologs); PanglaoDB Osteoblasts. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [RUNX2, SP7, BGLAP, SPP1, IBSP, ALPL, COL1A1, DLX5, MSX2, SATB2]
+
+  residual_undiff:
+    role:        drift
+    description: "DRIFT — residual undifferentiated mesenchymal/stromal cells (failed differentiation, retained MSC state)."
+    source:      "ISCT minimal MSC criteria — Dominici et al. 2006, Cytotherapy 8:315-317, PMID 16923606. Canonical consensus."
+    direction:        none
+    direction_source: "No directional claim made — see the identical field in undifferentiated_msc.yaml. No source establishes that the ISCT/stromal core is transcriptionally down-regulated along chondrogenesis (search 2026-07-17), and surface-protein evidence points the other way (CD73/CD90/CD105 retained). The protocol INTENT is not a transcriptional-readout source, so no direction is declared."
+    genes: [NT5E, THY1, ENG, PDGFRA, PDGFRB, PRRX1, MCAM, CD44]
+
+  proliferative:
+    role:        confounder
+    description: "CONFOUNDER — cell-cycle / proliferation program (interpret other scores in light of this)."
+    source:      "Cell-cycle gene sets — Tirosh et al. 2016, Science 352:189-196, PMID 27124452 (Seurat cc.genes). Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [MKI67, PCNA, TOP2A, CCNB1, CCNB2, CDK1, BIRC5, CENPF, UBE2C, AURKB]

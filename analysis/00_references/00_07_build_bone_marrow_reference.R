@@ -10,7 +10,7 @@
 # Outputs : <objects>/00_references/00_07_bone_marrow_msc_singler.rds  (SingleCellExperiment)
 #           <objects>/00_references/00_07_bone_marrow_msc_mapref.rds   (Seurat)
 #           <results>/00_references/00_07_bone_marrow_msc_summary.csv
-# Feeds   : 02_03 annotation (bone_marrow_msc), Fig 4
+# Feeds   : 02_03 annotation (bone_marrow_msc)
 # Params  : params$reference_builds$bone_marrow_msc, params$normalisation
 # Runtime : ~10 min
 # =============================================================================

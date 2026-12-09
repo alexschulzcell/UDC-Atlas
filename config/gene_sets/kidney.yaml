@@ -1,0 +1,34 @@
+# Gene sets: kidney
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             kidney
+description:      Renal origin identities (PT, PEC, DTL, podocyte) for the undiff arm
+reference_tissue: kidney
+pairs_with:       [kpmp_human_kidney_atlas]
+
+signatures:
+
+  proximal_tubule:
+    role:        identity
+    description: "IDENTITY — proximal tubule epithelium (endocytic reabsorption; HNF4A-driven)."
+    source:      "PT markers LRP2/megalin, CUBN, SLC34A1, HNF4A — KPMP human kidney atlas, Lake et al. 2023, Nature 619:585-594, PMID 37468583, DOI 10.1038/s41586-023-05769-3; canonical PT. Atlas + canonical consensus."
+    genes: [LRP2, CUBN, SLC34A1, SLC5A2, GATM, HNF4A, ANPEP, MIOX, PCK1, SLC13A3]
+
+  parietal_epithelial_cell:
+    role:        identity
+    description: "IDENTITY — glomerular parietal epithelial cells (Bowman's capsule; podocyte-progenitor niche)."
+    source:      "PEC markers CLDN1, PAX8, NCAM1, VCAM1, CADM1 — Liu WB et al. 2023, Kidney Int 104:108-123, PMID 37100348, DOI 10.1016/j.kint.2023.03.036 ('Single cell landscape of parietal epithelial cells in healthy and diseased states'; five PEC subpopulations PEC-A1..A4 and PEC-B). SPECIES CAVEAT: although it builds on earlier human kidney tissue studies, the functional characterisation is largely in MOUSE glomerulonephritis models (indexed under Mice/Animals; see the accompanying editorial, Romagnani & Barisoni 2023, Kidney Int 104:33-35, PMID 37349059, which describes it as confirming the role of PECs in murine kidney biology). ALDH1A2 as a PEC-selective retinoic-acid-synthesis marker in BOTH mouse and human PECs: Liu WB et al. 2024, Exp Biol Med (Maywood) 249:10167, PMID 39360029, DOI 10.3389/ebm.2024.10167. HUMAN ANCHOR, and the reason this signature matters here: Ludwig K et al. 2026, Int J Mol Sci 27:2929, PMID 41977117, DOI 10.3390/ijms27072929 — cultured urine-derived cells from 40 individuals matched PEC markers of Bowman's capsule most closely, and expressed VCAM1 (CD106) and POU5F1 (OCT4), consistent with a progenitor type. Single-study / atlas, part murine — read as resemblance, never as proof of origin."
+    genes: [CLDN1, PAX8, NCAM1, VCAM1, ALDH1A2, CADM1, CFH, PROM1]
+
+  descending_thin_limb:
+    role:        identity
+    description: "IDENTITY — descending thin limb of the loop of Henle (AQP1+ water-permeable segment)."
+    source:      "DTL marker AQP1 canonical; BST1/CLDN10/JAG1 from KPMP human kidney atlas (Lake et al. 2023, PMID 37468583). AQP1 canonical; remainder atlas-derived."
+    genes: [AQP1, BST1, CLDN10, JAG1, SLC44A5, ID1]
+
+  podocyte:
+    role:        identity
+    description: "IDENTITY — glomerular podocytes (slit-diaphragm; WT1-driven)."
+    source:      "Podocyte markers NPHS1/nephrin, NPHS2/podocin, PODXL, WT1, PTPRO, SYNPO — KPMP atlas (Lake et al. 2023, PMID 37468583); canonical podocyte. Canonical consensus."
+    genes: [NPHS1, NPHS2, PODXL, WT1, PTPRO, SYNPO, CLIC5, PLA2R1]

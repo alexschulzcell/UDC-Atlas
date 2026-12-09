@@ -9,7 +9,7 @@
 # Inputs  : <objects>/01_qc/01_01_{atlas,col2a1}_unfiltered.rds (raw counts)
 # Outputs : <results>/01_qc/01_03_cell_doublets.csv.gz     (per-cell score/class)
 #           <results>/01_qc/01_03_doublets_per_sample.csv  (expected vs. called)
-# Feeds   : Fig S1 (doublet rates), input to 01_04
+# Feeds   : input of 01_04
 # Params  : params$qc$doublets
 # Runtime : ~10 min
 # =============================================================================

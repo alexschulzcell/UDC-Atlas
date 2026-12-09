@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-title: "UDC-Atlas: analysis code for a single-cell atlas of urine-derived cells under skeletal induction"
-message: "If you use this software, please cite the accompanying manuscript."
+title: "UDC-Atlas: code for 'Donor identity rivals culture medium in urine-derived cells: a single-cell reference'"
+message: "If you use this code, please cite the accompanying paper."
 type: software
 authors:
   - given-names: Alexander
-    family-names: Schulz
+    family-names: Zentgraf
     orcid: "https://orcid.org/0009-0009-2605-4350"
     affiliation: >-
       Institute of Human Genetics, Universitätsklinikum Erlangen,
@@ -36,14 +36,14 @@ authors:
       Institute of Human Genetics, Universitätsklinikum Erlangen,
       Friedrich-Alexander-Universität Erlangen-Nürnberg, Erlangen, Germany
 license: MIT
-version: 0.1.0
+version: 1.0.0
 keywords:
   - urine-derived cells
   - urine-derived stem cells
-  - label transfer
+  - donor variation
+  - culture medium
   - single-cell RNA sequencing
-  - chondrogenesis
-  - osteogenesis
+  - chondrogenic induction
+  - osteogenic induction
   - COL2A1
-  - IGF1
 repository-code: "https://github.com/alexschulzcell/UDC-Atlas"

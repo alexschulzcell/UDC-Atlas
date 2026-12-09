@@ -13,7 +13,7 @@
 #           <results>/02_atlas/02_02_cluster_summary.csv
 #           <results>/02_atlas/02_02_cluster_markers.csv.gz
 #           <results>/02_atlas/02_02_cell_clusters.csv.gz
-# Feeds   : Fig 1, Fig S2 (resolution sweep, cluster QC)
+# Feeds   : stages 02-07
 # Params  : params$clustering
 # Runtime : ~10 min
 # =============================================================================

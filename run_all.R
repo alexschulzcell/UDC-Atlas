@@ -1,10 +1,10 @@
 # =============================================================================
 # run_all.R -- run the analysis stages in order
 # -----------------------------------------------------------------------------
-# Usage : Rscript run_all.R                 # all stages
+# Usage : Rscript run_all.R                 # all stages, then figures and tables
 #         Rscript run_all.R 01_qc 02_atlas  # selected stages
 #         Rscript run_all.R figures         # figure scripts only
-#         Rscript run_all.R tables          # supplementary table scripts only
+#         Rscript run_all.R tables          # Additional file 3 only
 # Every script in analysis/<stage>/ runs in file-name order (R via Rscript,
 # Python via python), each in its own process, from the repository root.
 # The run stops at the first failing script. A log per script is written to

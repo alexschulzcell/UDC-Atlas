@@ -20,7 +20,7 @@
 #           <results>/01_qc/01_05_thresholds_per_library.csv
 #           <results>/01_qc/01_05_filter_summary.csv
 #           <results>/01_qc/01_05_cell_qc_status.csv.gz
-# Feeds   : Fig S1 (threshold lines, cells retained)
+# Feeds   : Fig S1b
 # Params  : params$qc$filter
 # Runtime : ~3 min
 # =============================================================================

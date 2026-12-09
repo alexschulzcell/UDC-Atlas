@@ -6,8 +6,8 @@ Every dataset the pipeline reads. None of it is stored in this repository. Local
 
 | Dataset | Design | Technology | Accession | Read by |
 |---|---|---|---|---|
-| UDC atlas | 4 healthy donors (D1–D4) × undifferentiated / chondrogenic / osteogenic, 14 days; one library per condition | 10x GEM-X Universal 3' v4, 4-plex On-chip Multiplexing | *to be deposited* | `01_qc/01_01_load_ocm_samples.R` (Cell Ranger `multi` output, raw matrices for SoupX, `molecule_info.h5` for the intronic fraction) |
-| COL2A1 patients | P1, P2 × chondrogenic ± IGF1 (150 ng/mL), 14 days; one library | as above | ArrayExpress E-MTAB-17279 (as stated in the submitted manuscript of Schulz et al. 2026; check public release before citing) | same scripts; stage `07_col2a1_igf1` |
+| UDC atlas | 4 healthy donors (D1–D4) × undifferentiated / chondrogenic / osteogenic, 14 days; one library per condition | 10x GEM-X Universal 3' v4, 4-plex On-chip Multiplexing | ArrayExpress E-MTAB-17751 (released 2026-10-02) | `01_qc/01_01_load_ocm_samples.R` (Cell Ranger `multi` output, raw matrices for SoupX, `molecule_info.h5` for the intronic fraction) |
+| COL2A1 patients | P1, P2 × chondrogenic ± IGF1 (150 ng/mL), 14 days; one library (cohort first described in Schulz et al. 2026) | as above | ArrayExpress E-MTAB-17280 (scRNA-seq, public since 2026-09-30; bulk RNA-seq of the same study: E-MTAB-17279) | same scripts; stage `07_col2a1_igf1` |
 
 Sample IDs are public (`D1-undiff`, `P1-chondro-IGF1`, ...). Donor metadata (sex, age) are in the sample sheet read by `R/io.R::read_sample_sheet()`.
 
@@ -16,7 +16,7 @@ Sample IDs are public (`D1-undiff`, `P1-chondro-IGF1`, ...). Donor metadata (sex
 | Reference | Role | Source | Built by |
 |---|---|---|---|
 | Human Primary Cell Atlas (Mabbott et al. 2013), via the Bioconductor package *celldex* (snapshot 2024-02-26) | coarse cell-type labels (SingleR) | Bioconductor *celldex* | `00_references/00_01_prepare_hpca.R` |
-| Human embryonic limb atlas (Zhang et al. 2024) | skeletal-mesenchymal author types, in vivo axis | authors' annotated h5ad (`221114LimbCellranger3annotated.minimal.h5ad`, 7.6 GB; placed under `external_references`) | `00_references/00_02_subset_limb_atlas.py`, `00_03_build_limb_reference.R` |
+| Human embryonic limb atlas (Zhang et al. 2024) | skeletal-mesenchymal author types | authors' annotated h5ad (`221114LimbCellranger3annotated.minimal.h5ad`, 7.6 GB; placed under `external_references`) | `00_references/00_02_subset_limb_atlas.py`, `00_03_build_limb_reference.R` |
 | KPMP kidney atlas (Lake et al. 2023) | origin of undifferentiated UDCs (PEC, tubule, podocyte) | CELLxGENE (KPMP collection), h5ad | `00_references/00_04_build_kidney_reference.R` |
 | Bladder urothelium (Santo et al. 2025) | origin, alternative hypothesis | CELLxGENE, h5ad | `00_references/00_05_build_urothelium_reference.R` |
 | Articular cartilage (Ji et al. 2019) | chondrocyte states | NCBI GEO GSE104782 (UMI count matrix + cluster table) | `00_references/00_06_build_cartilage_reference.R` |
@@ -35,9 +35,8 @@ Mouse–human orthologs (1:1) for the Kirita comparison come from the R package 
 
 | Resource | Used for | Read by |
 |---|---|---|
-| Curated gene-set YAMLs (`<references>/gene_sets/`, citations per signature) | module scores | `02_atlas/02_04_score_gene_modules.R`, `07_col2a1_igf1/07_03_*` |
+| Curated gene-set YAMLs (`config/gene_sets/`, source per signature) | module scores; inducer-response sets (Fig. 3c) | `02_atlas/02_04_score_gene_modules.R`, `05_dynamics/05_03_tabulate_inducer_response.R` |
 | MSigDB hallmark gene sets (Liberzon et al. 2015), via *msigdbr* | GSEA of the induction response | `05_dynamics/05_02_test_induction_response.R` |
-| Cell states of the COL2A1 short report per cell (Schulz et al. 2026, Fig 3; `<references>/annotations/col2a1_short_report_cell_states/cell_states.csv`) | relating the published states to the QC and fates of this study | `07_col2a1_igf1/07_06_compare_short_report_states.R` |
 | 10x Genomics user guide CG000768 Rev A (multiplet rate per sample for OCM) | expected doublet rate | `01_qc/01_03_flag_doublets.R` (`params$qc$doublets`) |
 | Cell Ranger BAMs of all 16 samples (`paths$bams`, `paths$bams_col2a1`; same layout as the raw data) | SNP counts per cell | `01_qc/01_08_pileup_snps.R` |
 | Common SNPs of 1000 Genomes phase 3 (Auton et al. 2015), MAF > 5 %, hg38: `genome1K.phase3.SNP_AF5e2.chr1toX.hg38.vcf.gz` from the cellsnp-lite SNP lists (sourceforge.net/projects/cellsnp/files/SNPlist, `paths$snp_panel`) | candidate sites for genotyping | `01_qc/01_08_pileup_snps.R` |

@@ -25,7 +25,7 @@
 #           <results>/03_undiff_identity/03_04_urine_aki_scores.csv    (unit x urine cluster, effect, z, p)
 #           <results>/03_undiff_identity/03_04_urine_aki_markers.csv   (marker genes per urine cluster)
 #           <results>/03_undiff_identity/03_04_hox_code.csv            (donor x HOX gene, logCPM)
-# Feeds   : Fig 2G, Fig S4A, Fig S4C
+# Feeds   : Fig 2 (HOX code, AKI urine scores)
 # Params  : params$kidney_injury
 # Runtime : ~3 min
 # =============================================================================

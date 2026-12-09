@@ -13,7 +13,7 @@
 #           <results>/02_atlas/02_07_fate_table.csv
 # Outputs : <results>/07_col2a1_igf1/07_04_fate_composition.csv   (unit x fate, both label sets)
 #           <results>/07_col2a1_igf1/07_04_patient_vs_healthy_range.csv
-# Feeds   : Fig 7e; input of 07_05
+# Feeds   : Fig 4b, Fig S4c; input of 07_05
 # Params  : params$col2a1_igf1
 # Runtime : < 1 min
 # =============================================================================

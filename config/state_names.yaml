@@ -7,7 +7,7 @@
 # cells from one former fate = automatic; five mixed states reviewed by marker).
 #   class: fate | cell_cycle | stress | low_complexity
 #   colour: figure colour (2026-09-29: shifted minimally so every fate pair stays distinct under
-#   deuteranopia/protanopia, dE >= 15; 05_exploration/2026-09-29_fate_palette_cvd; families: blue epithelial/tubular, green stromal,
+#   deuteranopia/protanopia, dE >= 15; families: blue epithelial/tubular, green stromal,
 #           warm fibroblastic, magenta acute phase, grey stress/cycling/low)
 #   low_complexity states are excluded from primary fate comparisons.
 # State ids are only valid for the resolution chosen in 02_06; 02_07 stops if

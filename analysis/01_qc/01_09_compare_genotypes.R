@@ -26,7 +26,7 @@
 #           <results>/01_qc/01_09_genotype_calls_by_depth.csv (library x UMI quartile x call)
 #           <results>/01_qc/01_09_genotype_concordance.csv    (sample pairs)
 #           <results>/01_qc/01_09_genotype_sex.csv            (per sample)
-# Feeds   : Fig S2
+# Feeds   : Fig S1a
 # Params  : params$qc$genotype
 # Runtime : ~2 min, ~2 GB RAM
 # =============================================================================

@@ -30,7 +30,7 @@
 #           <results>/04_lineage_fidelity/04_02_label_check_genes.csv
 #           <results>/04_lineage_fidelity/04_02_kidney_fine_label_check.csv  (KPMP fine labels,
 #               undiff cells per donor and donor x fate; SingleR reference 00_04), + _genes.csv
-# Feeds   : Fig 2F (kidney fine labels), Fig 3C, Fig 4C
+# Feeds   : Fig S3a
 # Params  : params$lineage_fidelity$label_check, params$annotation$references
 # Runtime : ~10 min, ~6 GB RAM
 # =============================================================================

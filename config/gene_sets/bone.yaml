@@ -1,0 +1,75 @@
+# Gene sets: bone
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             bone
+description:      Osteogenic program (osteoblast/osteocyte) + counter-fates (USC osteo arm)
+reference_tissue: bone
+pairs_with:       [tabula_sapiens_bone_marrow_stroma]
+
+signatures:
+
+  early_osteoblast:
+    role:        intended
+    description: "INTENDED (earliest stage) — the early osteogenic response: collagen synthesis and ECM organisation/crosslinking, BEFORE the mineralisation markers appear."
+    source:      "Twine NA et al. 2014, Bone 67:23-32, PMID 24984278, DOI 10.1016/j.bone.2014.06.027 — RNA-seq of HUMAN MSC osteogenic differentiation at 8 time points over 0-12 days. The EARLY cluster (peak expression 0-24 h, n=28 genes) is enriched for extracellular matrix organisation and Twine names COL1A1, LOX and SERPINH1 as its examples. HONEST SCOPE: only those THREE genes are taken from that paper by name; PLOD1, PLOD2, P4HB, COL5A1 and COL6A1 are added as the same collagen-synthesis/crosslinking/chaperone machinery (canonical) to give the module enough genes to score, and are NOT individually attributed to Twine. Twine also used an immortalised hMSC line rather than primary cells (the same caveat as the `osteogenic` signature below)."
+    direction:        none
+    direction_source: "No directional claim made, despite Twine 2014 (PMID 24984278) explicitly staging these genes as EARLY (0-24 h) within osteogenesis. Two reasons. First, the vocabulary here has no `early` value, and neither `rising` nor `falling` is right for a programme that goes up and then down. Second, a run rooted in a separately harvested UNDIFFERENTIATED culture begins BEFORE Twine's day 0, so no monotone expectation along that pseudotime follows from her staging. Per the repo rule (a citation or `none`), nothing is declared — the staging is documented here instead."
+    genes: [COL1A1, LOX, SERPINH1, PLOD1, PLOD2, P4HB, COL5A1, COL6A1]
+
+  osteogenic:
+    role:        intended
+    description: "INTENDED — osteoblast differentiation / bone-matrix program (RUNX2 -> SP7 -> matrix)."
+    source:      "Komori T 2024, Int J Mol Sci 25:10102, PMID 39337587 (SPECIES CAVEAT: a review of MOUSE skeletal genetics — MeSH Animals+Humans, mouse nomenclature throughout; symbols given here as human orthologs) (RUNX2/SP7 induce COL1A1, SPP1, IBSP, BGLAP); PanglaoDB Osteoblasts. Canonical consensus."
+    direction:        rising
+    direction_source: "Twine et al. 2014, Bone 67:23-32, PMID 24984278, DOI 10.1016/j.bone.2014.06.027 — human MSC osteogenic differentiation profiled by RNA-seq at 8 time points over 0-12 days; 123 genes change significantly and cluster into early (0-24 h, e.g. COL1A1), middle (days 3-6) and late (days 9-12) stages, establishing that the human osteogenic program is temporally staged and rises. Ordering of the canonical markers RUNX2 -> ALPL/COL1A1 -> BGLAP rests on NON-HUMAN models: Stein & Lian 1993, Endocr Rev 14:424-442, PMID 8223340 (rat calvarial osteoblasts: proliferation -> ECM maturation/ALPL -> mineralisation/osteocalcin) and Komori T 2025, J Bone Miner Metab 43:33-38, PMID 39352550 (mouse genetics: Runx2 osteoprogenitor -> Runx2/Sp7 preosteoblast -> mature osteoblast matrix genes). Twine used an immortalised hMSC line, not primary cells."
+    genes: [RUNX2, SP7, BGLAP, SPP1, IBSP, ALPL, COL1A1, COL1A2, DLX5, MSX2,
+            SATB2, POSTN, PHEX]
+
+  osteocyte:
+    role:        intended
+    description: "INTENDED (terminal) — mature osteocyte program (embedded, mineral-regulating)."
+    source:      "Osteocyte markers SOST, DMP1, MEPE, PHEX, FGF23 canonical (Komori T 2024, Int J Mol Sci 25:10102, PMID 39337587 (SPECIES CAVEAT: mouse-genetics review; symbols as human orthologs); osteocyte biology, Bonewald). Canonical consensus."
+    direction:        late
+    direction_source: "Stein & Lian 1993, Endocr Rev 14:424-442, PMID 8223340 — the osteocytic/mineralisation stage is the LAST of the three stages of the osteoblast developmental sequence. RAT calvarial osteoblast cultures; no human in-vitro source for this ordering was found (search 2026-07-17). Note also that mature osteocytes require embedding in mineralised matrix and are not expected to be reached in a short 2D/pellet induction at all — a flat score here is uninformative, not a negative result."
+    genes: [SOST, DMP1, MEPE, PHEX, FGF23, PDPN, DKK1, CD44]
+
+  chondrogenic:
+    role:        drift
+    description: "DRIFT — chondrogenic counter-fate (SOX-trio + hyaline cartilage matrix); the shared-progenitor alternative to the osteoblast fate, and the route endochondral ossification takes."
+    source:      "SOX-trio & hyaline cartilage matrix canonical (Lefebvre; PanglaoDB Chondrocytes); homeostatic chondrocytes in Ji et al. 2019, Ann Rheum Dis 78:100-110, PMID 30026257. The reciprocal-fate rationale: Zhou G et al. 2006, Proc Natl Acad Sci USA 103:19004-19009, PMID 17142326, DOI 10.1073/pnas.0605170103 — SOX9 directly interacts with RUNX2 and represses its activity, and does so dominantly even in cells already committed to the osteoblastic lineage. SPECIES CAVEAT, stated because it cuts against a clean reading: Zhou is MOUSE genetics; symbols are given here as human orthologs, and no human in-vitro source establishing the same dominance was sought for this entry. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [SOX9, SOX5, SOX6, COL2A1, ACAN, COL11A1, COL9A1, COMP, HAPLN1, MATN3]
+
+  adipogenic:
+    role:        drift
+    description: "DRIFT — adipogenic counter-fate (RUNX2/PPARγ reciprocity; dexamethasone-driven marrow adipogenesis)."
+    source:      "Adipogenesis master regulators PPARG/CEBPA + adipocyte genes — Rosen & MacDougald 2006, Nat Rev Mol Cell Biol 7:885-896, PMID 17139329; PanglaoDB Adipocytes. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [PPARG, CEBPA, CEBPB, FABP4, ADIPOQ, LPL, PLIN1, CD36, LEP, CFD]
+
+  fibrotic:
+    role:        drift
+    description: "DRIFT — fibrotic / myofibroblastic counter-fate (contractile, fibrous ECM)."
+    source:      "Myofibroblast markers ACTA2/TAGLN/POSTN — CellMarker 2.0 (Hu 2023, NAR, PMID 36300619); fibrosis literature. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [ACTA2, TAGLN, COL1A1, COL3A1, FN1, POSTN, TNC, CCN2, FAP, THY1]
+
+  residual_undiff:
+    role:        drift
+    description: "DRIFT — residual undifferentiated mesenchymal/stromal cells (failed osteogenesis, retained MSC state)."
+    source:      "ISCT minimal MSC criteria — Dominici et al. 2006, Cytotherapy 8:315-317, PMID 16923606. Canonical consensus."
+    direction:        none
+    direction_source: "No directional claim made — see the identical field in undifferentiated_msc.yaml. No source establishes transcriptional down-regulation of the ISCT/stromal core on differentiation (search 2026-07-17), and surface-protein evidence points the other way. The protocol INTENT is not a transcriptional-readout source, so no direction is declared."
+    genes: [NT5E, THY1, ENG, PDGFRA, PDGFRB, PRRX1, MCAM, CD44]
+
+  proliferative:
+    role:        confounder
+    description: "CONFOUNDER — cell-cycle / proliferation program."
+    source:      "Cell-cycle gene sets — Tirosh et al. 2016, Science 352:189-196, PMID 27124452 (Seurat cc.genes). Canonical consensus."
+    direction:        falling
+    direction_source: "Stein & Lian 1993, Endocr Rev 14:424-442, PMID 8223340 — proliferation and differentiation are reciprocal in the osteoblast developmental sequence: the proliferative stage PRECEDES and is down-regulated at the onset of matrix maturation. RAT calvarial osteoblasts. Unlike the chondrogenic panel (cartilage.yaml sets this to `none`, because Sekiya 2002 reports little proliferation throughout pellet chondrogenesis), the osteogenic literature does make a directional claim here — hence the two panels differ."
+    genes: [MKI67, PCNA, TOP2A, CCNB1, CCNB2, CDK1, BIRC5, CENPF, UBE2C, AURKB]

@@ -10,7 +10,7 @@
 # Outputs : <objects>/00_references/00_06_cartilage_ji2019_singler.rds  (SingleCellExperiment)
 #           <objects>/00_references/00_06_cartilage_ji2019_mapref.rds   (Seurat)
 #           <results>/00_references/00_06_cartilage_ji2019_summary.csv
-# Feeds   : 02_03 annotation (cartilage_ji2019), Fig 3
+# Feeds   : 02_03 annotation (cartilage_ji2019)
 # Params  : params$reference_builds$cartilage_ji2019, params$normalisation
 # Runtime : ~3 min
 # =============================================================================

@@ -1,0 +1,27 @@
+# Gene sets: emt
+# Human gene symbols (GRCh38); genes missing from the data are dropped.
+# `source:` gives the provenance of each signature.
+
+name:             emt
+description:      Epithelial vs mesenchymal state (EMT axis) — USC start state and culture drift
+reference_tissue: null
+pairs_with:       []
+
+signatures:
+
+  epithelial_identity:
+    role:        identity
+    description: "IDENTITY — epithelial state (junctions, keratins, epithelial-splicing programme). The USC start state: PECs are epithelial."
+    source:      "Yang J et al. 2020, Nat Rev Mol Cell Biol 21:341-352, PMID 32300252, DOI 10.1038/s41580-020-0237-9 — 'the EMT International Association' (TEMTIA) consensus statement defining EMT nomenclature and the epithelial/mesenchymal marker framework; it explicitly warns that no SINGLE marker defines the state, which is why this is scored as a module rather than read off CDH1. ESRP1/ESRP2, GRHL2 and OVOL2 are the epithelial-programme stabilisers (they enforce epithelial splicing and repress the EMT-TFs), included so the score reflects the epithelial PROGRAMME, not only its adhesion output. Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [CDH1, EPCAM, CLDN3, CLDN4, CLDN7, KRT8, KRT18, KRT19, ESRP1, ESRP2,
+            GRHL2, OVOL2, RAB25]
+
+  emt_program:
+    role:        identity
+    description: "IDENTITY — mesenchymal state + the EMT transcription-factor core (SNAI/TWIST/ZEB) that drives it."
+    source:      "Yang J et al. 2020, Nat Rev Mol Cell Biol 21:341-352, PMID 32300252, DOI 10.1038/s41580-020-0237-9 (TEMTIA consensus: SNAI1/SNAI2, TWIST1/TWIST2 and ZEB1/ZEB2 as the conserved EMT-TF core; CDH1->CDH2 switch, VIM, FN1 as the mesenchymal output); Kalluri & Weinberg 2009, J Clin Invest 119:1420-1428, PMID 19487818, DOI 10.1172/JCI39104 (the EMT programme in development, fibrosis and cancer). Canonical consensus."
+    direction:        none
+    direction_source: null
+    genes: [SNAI1, SNAI2, TWIST1, TWIST2, ZEB1, ZEB2, CDH2, VIM, FN1, MMP2, SPARC]

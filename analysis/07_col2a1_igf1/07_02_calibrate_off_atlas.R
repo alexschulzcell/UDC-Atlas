@@ -29,7 +29,7 @@
 #           <results>/07_col2a1_igf1/07_02_patient_off_atlas_cells.csv.gz
 #           <results>/07_col2a1_igf1/07_02_off_atlas_summary.csv   (donors + samples)
 #           <results>/07_col2a1_igf1/07_02_full_atlas_umap_check.csv
-# Feeds   : Fig 7b-c; input of 07_03
+# Feeds   : Fig 4a, Fig S4a, b
 # Params  : params$col2a1_igf1 (incl. off_atlas), params$annotation$mapping
 # Runtime : ~40 min, ~10 GB RAM
 # =============================================================================
