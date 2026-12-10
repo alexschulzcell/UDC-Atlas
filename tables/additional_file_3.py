@@ -7,7 +7,8 @@ Inputs  : <results>/06_donor_variation/06_01_persistent_donor_genes.csv
           <results>/05_dynamics/05_03_inducer_response_genes.csv
           <results>/06_donor_variation/06_03_leave_one_donor_out_{partition,persistence}.csv
           <results>/07_col2a1_igf1/07_05_single_donor_calls.csv
-          <results>/07_col2a1_igf1/07_06_false_alarm_{curve,comparisons}.csv, 07_06_beyond_range.csv
+          <results>/07_col2a1_igf1/07_07_{fit,sigma_by_medium,validation,patient_tail,curves}.csv
+          <results>/06_donor_variation/06_05_{bcv_summary,power}.csv
           config/gene_sets/inducer_response.yaml, config/params.yaml
 Outputs : <results>/tables/additional_file_3.xlsx
 Feeds   : Additional file 3 (sheets A-F)
@@ -135,26 +136,44 @@ sheet("E patient calls", ["patient_sample", "state", "compared_with", "patient_s
         num(r["frac"]), num(r["frac_ref"]), flag(r["different"]), r["direction"]] for r in sc],
       [18, 22, 16, 14, 14, 16, 10])
 
-# F: false alarms among healthy donors
-fc = read_csv(RES / "07_col2a1_igf1" / "07_06_false_alarm_curve.csv")
-RULE = {"rule": "Fig. 4 rule (>= 5 points; k = 1 also >= 2-fold)", "range": ">= 5 points beyond the range",
-        "strict": "any difference (strictly outside the range)"}
-f = [["summary", "observed" if r["source"] == "empirical" else "expected, 2/(k+1)", int(r["k"]), RULE[r["rule"]],
-      num(r["rate_state"]), num(r["rate_any"]), None if r["n_comparisons"] in ("", "NA") else int(r["n_comparisons"]),
-      None, None, None, None, None, None]
-     for r in fc]
-for r in read_csv(RES / "07_col2a1_igf1" / "07_06_false_alarm_comparisons.csv"):
-    f.append(["healthy vs k others", r["held_out"] + " vs " + r["subset"], int(r["k"]), None, None, None, None,
-              names.get(r["fate"], {}).get("short", r["fate"]), num(r["frac"]), num(r["lo"]), num(r["hi"]),
-              num(r["excess_pp"], 1), flag(r["call_rule"])])
-for r in read_csv(RES / "07_col2a1_igf1" / "07_06_beyond_range.csv"):
-    if r["kind"] == "patient":
-        f.append(["patient vs all four", r["unit"] + " vs D1+D2+D3+D4", 4, None, None, None, None,
-                  names.get(r["fate"], {}).get("short", r["fate"]), num(r["frac"]), num(r["lo"]), num(r["hi"]),
-                  num(abs(float(r["signed_pp"])), 1), flag(r["call"])])
-sheet("F false alarms", ["block", "comparison", "k_controls", "rule", "share_states_called", "share_comparisons_any_call",
-      "n_comparisons", "state", "share", "range_min", "range_max", "points_beyond_range", "called_different"],
-      f, [18, 26, 10, 40, 16, 18, 12, 22, 10, 10, 10, 14, 14])
+# F: how many healthy donors (donor model, simulation, gene-level power)
+R7 = RES / "07_col2a1_igf1"
+METRIC = {"fa_state": "false alarms per cell state (further healthy donor)",
+          "fa_any": "comparisons with >= 1 false alarm (8 states)",
+          "fa_two_same": "two healthy donors beyond in the same state and direction"}
+RULEF = {"rule": "Fig. 4 rule (>= 5 points; n = 1 also >= 2-fold)", "strict": "any value outside the range",
+         "pi": "95% prediction interval (logit scale)"}
+f = []
+for r in read_csv(R7 / "07_07_fit.csv"):
+    if r["term"] == "sigma":
+        f.append(["donor model", "donor SD on the log-ratio scale (D1-D4, transferred labels, chondrogenic)", None, None,
+                  num(r["estimate"]), num(r["lo"]), num(r["hi"]), f"df {r['df']}; Bartlett p = {num(r['bartlett_p'], 2)}"])
+for r in read_csv(R7 / "07_07_sigma_by_medium.csv"):
+    f.append(["donor model", f"donor SD, {r['medium']} medium, {r['labels']} labels", None, None,
+              num(r["sigma"]), num(r["lo"]), num(r["hi"]), f"{r['n_states']} states"])
+for r in read_csv(R7 / "07_07_validation.csv"):
+    f.append(["model check", "false alarms per state, observed (leave-out) vs simulated", int(r["k"]), RULEF[r["rule"]],
+              num(r["simulated"]), num(r["sim_lo"]), num(r["sim_hi"]), f"observed {num(r['observed'])}"])
+for r in read_csv(R7 / "07_07_patient_tail.csv"):
+    f.append(["patients", f"simulated healthy donors with at least the DCN+ matrix share of {r['unit']}", None, None,
+              num(r["share_healthy_at_least"], 4), num(r["lo"], 4), num(r["hi"], 4), f"patient share {num(r['frac'])}"])
+for r in read_csv(R7 / "07_07_curves.csv"):
+    m = r["metric"]
+    if m.startswith("power_"):
+        _, who, d = m.split("_")
+        lab = f"simulated patient(s) detected, DCN+ matrix +{d} points ({'one patient' if who == 'one' else 'both of two patients'})"
+    else:
+        lab = METRIC[m]
+    f.append(["simulation", lab, int(r["n"]), RULEF[r["rule"]], num(r["value"]), num(r["lo"]), num(r["hi"]), None])
+bs = read_csv(RES / "06_donor_variation" / "06_05_bcv_summary.csv")
+for r in bs:
+    f.append(["gene level", f"common BCV, design {r['design']}", None, None, num(r["common_bcv"]), None, None,
+              f"median gene-wise {num(r['median_tagwise'])}; {r['n_genes']} genes"])
+for r in read_csv(RES / "06_donor_variation" / "06_05_power.csv"):
+    f.append(["gene level", f"genes with 80% power, {r['fc']}-fold change, alpha {r['alpha']}", int(r["n"]),
+              "donors per group", num(r["share_genes"]), None, None, f"median gene needs {num(r['median_n'], 1)}"])
+sheet("F control numbers", ["block", "quantity", "n_donors", "rule", "estimate", "ci_low", "ci_high", "note"],
+      f, [14, 70, 10, 40, 10, 10, 10, 34])
 
 # README first
 sd = params["col2a1_igf1"]["single_donor_comparison"]
@@ -176,10 +195,10 @@ for line in [
     ["E patient calls", f"COL2A1 patient samples vs single healthy donors and vs the four-donor range (difference "
      f">= {sd['min_pp']} percentage points and >= {sd['min_fold']}-fold against one donor; >= {sd['min_pp']} points "
      "outside the min-max range against four). Backs Fig. 4b, c and Fig. S4."],
-    ["F false alarms", "A healthy donor compared with every subset of k = 1-3 other healthy donors, per cell state "
-     "(transferred labels; same rules as for the patients). Every call is a false alarm. Summary rows give the "
-     "share of states called and the share of comparisons with at least one call; expected values without "
-     "tolerance are 2/(k+1). Patient rows give the distance beyond the four-donor range. Backs Fig. S5."],
+    ["F control numbers", "How many healthy donors, given the donor variation of this atlas. Donor model "
+     "(logistic-normal: state means, one donor SD on the log-ratio scale, fitted to D1-D4), its check against the "
+     "observed leave-out false alarms, Monte Carlo estimates with 95% parametric-bootstrap intervals for 1-20 "
+     "controls, and gene-level power from the donor BCV (pseudobulk, edgeR). Backs Fig. S5."],
     [],
     ["IDs", "D1-D4 healthy donors; P1, P2 COL2A1 patients. Media: expansion, chondrogenic, osteogenic."],
 ]:

@@ -382,6 +382,27 @@ col2a1_igf1:
     # range rule). Every call is a false alarm. Theory without tolerance for
     # exchangeable donors: P(new donor outside range of k) = 2 / (k + 1).
     k_max_theory: 20
+  control_numbers:
+    # How many healthy controls, given the donor variation measured here?
+    # Donor compositions ~ logistic-normal (state means, one donor SD on the
+    # log-ratio scale) fitted to D1-D4 (transferred labels, chondrogenic
+    # medium); new donors and patients simulated from the fit.
+    n_max: 20                         # healthy controls simulated: 1..n_max
+    reps: 20000                       # Monte Carlo replicates per n (point estimate)
+    boot: 200                         # parametric bootstrap refits (uncertainty band)
+    boot_reps: 2000                   # replicates per n within each bootstrap refit
+    shift_state: dcn_matrix           # state shifted in simulated patients
+    shift_pp: [20, 40, 60]            # simulated patient shifts above a healthy draw (points; observed: +54, +64 vs healthy mean)
+    roc_n: [4, 10]                    # control numbers for the ROC over the tolerance
+    roc_tolerance_pp: [0, 1, 2, 3, 5, 7, 10, 15, 20, 25, 30]
+    pi_level: 0.95                    # alternative rule: prediction interval on the logit scale
+    pi_pseudocount_cells: 0.5
+  expression_power:
+    # Gene level: donor BCV from pseudobulk (edgeR, design ~ medium), then the
+    # number of donors per group to detect a fold change (two-sided z on log scale)
+    power: 0.8
+    alpha: [0.05, 0.001]
+    fold_change: [1.5, 2, 3, 4]
   off_atlas:
     # A patient cell is "off-atlas" when its mapping score onto the chondro
     # catalogue lies below the calibrated threshold, both at full depth and

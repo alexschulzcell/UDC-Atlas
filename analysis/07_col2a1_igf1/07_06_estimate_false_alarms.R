@@ -19,7 +19,7 @@
 #             (k, source, rule, rate_state, rate_any, n_comparisons, n_calls)
 #           <results>/07_col2a1_igf1/07_06_beyond_range.csv
 #             (unit, kind, reference, fate, frac, lo, hi, signed_pp, call)
-# Feeds   : Additional file 2, Fig S5a, b; Additional file 3, sheet F
+# Feeds   : observed leave-out rates for the model check of 07_07 (Fig S5b points)
 # Params  : params$col2a1_igf1$single_donor_comparison, params$col2a1_igf1$false_alarm
 # Runtime : < 1 min
 # =============================================================================
